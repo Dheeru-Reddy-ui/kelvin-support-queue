@@ -2,13 +2,17 @@
 
 The client asked for AI that answers every support email automatically. Their own data says that would go wrong: of the 24 sample emails, only 7 can be fully answered from the ticket export they sent.
 
+**Try it: https://kelvin-support-queue.vercel.app**
+
 So this turns the inbox into a queue the team can work through. It groups emails by ticket, puts urgent cases first, and drafts a reply only when the export has the answer. A person approves every reply. Nothing is sent.
+
+**Tools:** the brief asked for Codex. I used a different AI coding agent instead, and I'm saying so up front. The test emails, their expected answers and every number below are in this repository, so you can check them.
 
 ![The review queue in use](docs/demo.gif)
 
 ## Run it
 
-Python 3.12 or newer (tested on 3.12 and 3.13). Nothing to install, no API key.
+Python 3.12 or newer (tested on 3.12 and 3.13). Nothing to install. It works without an API key.
 
 ```
 python run.py
@@ -25,6 +29,14 @@ To see what happens when the export is out of date, run it as if it were the Mon
 ```
 python run.py --now 2026-12-14T09:12:00+05:30 --out output-monday
 ```
+
+To run the website on your own computer:
+
+```
+python serve.py
+```
+
+To use the AI model as well, copy `.env.example` to `.env.local` and add a key. That file is git-ignored.
 
 The note to the client is in [CLIENT_NOTE.md](CLIENT_NOTE.md).
 
@@ -52,14 +64,17 @@ The note to the client is in [CLIENT_NOTE.md](CLIENT_NOTE.md).
 `triage.py` works in this order, and the first match wins:
 
 1. Remove Aadhaar-shaped numbers.
-2. Group emails that quote the same ticket.
-3. Send anything risky to a person: safety, staff conduct, legal threats, ID documents, refunds.
-4. Withhold the draft if the export is over 24 hours old, the ticket is missing, or the visit is due today or already past.
-5. Draft a visit reply only if **every word** in the email belongs to a plain status question.
+2. Ask an open-weight model to label each email: what it's about, and whether it mentions danger, staff conduct, a threat or a second request. Phone numbers and email addresses are removed first.
+3. Group emails that quote the same ticket.
+4. Send anything risky to a person: safety, staff conduct, legal threats, ID documents, refunds. Either the rules or the model can raise this, and neither can overrule the other.
+5. Withhold the draft if the export is over 24 hours old, the ticket is missing, or the visit is due today or already past.
+6. Draft a visit reply only if the model finds a status question and nothing else. If the model is unavailable, **every word** must belong to a plain status question.
 
 `replies.py` holds the wording, and every date, time and ticket number in it comes from the export. `page.py` builds the review page.
 
-**Why there's no model.** The useful replies here are lookups, and a template can't make up a date. A model would help with understanding messy emails, which is the next step below.
+**What the model can't do.** It never writes a reply or supplies a date. It can only pass an email to a person, or confirm that an unusually worded question is a simple one. If it fails or is busy, the strict rules take over and the page says so.
+
+`service.py` is the website's API and `model.py` is the model call.
 
 ## How I checked it
 

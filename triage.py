@@ -61,9 +61,11 @@ INSTALL = r"\binstall"
 STATUS = (r"\bstatus\b|\bwhen\b|\bwhat (?:time|date|day)\b|\bany update|\bconfirm|\bwhere is my technician|\bstill nobody\b|"
           r"\btomorrow or not\b|\bvisit\?|\bkab\b")
 CANCEL_REQUEST = r"\b(?:please|pls|kindly|want to|like to) cancel\b|\bcancel (?:my|the|this|sr)\b"
+# The model may not decide this alone: the email itself must talk about cancelling or not needing the visit.
+CANCEL_WORDS = CANCEL + r"|no longer (?:need|want|require)|(?:not|n['’]?t) (?:need|want|require)|withdraw|\bdrop (?:my|the|this)|zaroorat nahi"
 NEGATED = r"(?:\bnot|n['’]?t|\bnever|\bmat|\bwithout)\W+(?:\w+\W+){0,2}cancel|cancel\w*\W+(?:mat|nahi)\b"
 
-# Without a model, a visit-date reply is drafted only if every word of the email is on this list. Listing the bad
+# Unless the model vouches for it, a visit-date reply is drafted only if every word is on this list. Listing the bad
 # phrases instead does not work: there is always one more ("technician took money and left").
 # A word we did not think of costs a person a minute. It cannot cause a wrong reply.
 PLAIN_STATUS_WORDS = set("""
@@ -180,7 +182,8 @@ def _decide(messages, tickets, export, now, export_is_fresh, labels):
         return out(PERSON, "reschedule", "Wants to change a visit.", "Rebook in the live system, then reply.")
     simple = all(not label["asks_more"] for label in labels)
     if has(CANCEL, text) or "cancel" in intents:
-        clear = intents == {"cancel"} and simple if labels else has(CANCEL_REQUEST, text)
+        clear = (intents == {"cancel"} and simple and has(CANCEL_WORDS, text) if labels
+                 else has(CANCEL_REQUEST, text))
         if row["status"] != "scheduled" or not visit or has(NEGATED, text) or not clear:
             return out(PERSON, "cancel", "Mentions cancelling, but it is not a clear request to cancel a booked visit.",
                        "Check the ticket, then reply.")
@@ -192,16 +195,16 @@ def _decide(messages, tickets, export, now, export_is_fresh, labels):
     # Leftover numbers are never plain: "SR-40087, come on the 14th", "my address is now 12 MG Road".
     rest = TICKET.sub(" ", text).lower().replace("’", "'")
     words = re.findall(r"\d+|[^\W\d_]+(?:'[^\W\d_]+)?", rest)
-    if labels:
-        if intents != {"visit_status"} or not simple or any(w.isdigit() for w in words):
-            return out(PERSON, "unclear", "May be more than a simple status question.", "Read and reply.")
-    else:
-        unfamiliar = list(dict.fromkeys(w for w in words if w not in PLAIN_STATUS_WORDS))
-        if unfamiliar:
-            return out(PERSON, "unclear", "May be more than a simple status question. Words to look at: "
-                       + ", ".join(unfamiliar[:6]) + ".", "Read and reply.")
-        if not all(has(STATUS, f"{m['subject']}\n{m['body']}") for m in messages):
-            return out(PERSON, "unclear", "We could not tell what the customer is asking.", "Read and reply.")
+    unfamiliar = list(dict.fromkeys(w for w in words if w not in PLAIN_STATUS_WORDS))
+    asks_status = all(has(STATUS, f"{m['subject']}\n{m['body']}") for m in messages)
+
+    # Two independent ways to show it is a plain question. Risk flags from either side were handled in step 1.
+    plain_words = asks_status and not unfamiliar
+    plain_to_model = (bool(labels) and simple and intents == {"visit_status"}
+                      and not any(w.isdigit() for w in words))
+    if not (plain_words or plain_to_model):
+        hint = "" if labels or not unfamiliar else " Words to look at: " + ", ".join(unfamiliar[:6]) + "."
+        return out(PERSON, "unclear", "May be more than a simple status question." + hint, "Read and reply.")
 
     if row["status"] == "scheduled":
         if not visit or not replies.slot(row):

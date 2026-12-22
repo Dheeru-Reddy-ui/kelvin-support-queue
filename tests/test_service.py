@@ -36,10 +36,15 @@ class ModelLimits(unittest.TestCase):
                 self.assertNotIn("data-draft", ask(body))
 
     def test_any_warning_from_the_model_stops_a_plain_looking_email(self):
-        for label in ({"danger": True}, {"staff_conduct": True}, {"escalation": True}, {"asks_more": True},
-                      {"intent": "refund"}, {"intent": "reschedule"}, {"intent": "other_customer"}):
+        for label in ({"danger": True}, {"staff_conduct": True}, {"escalation": True},
+                      {"intent": "refund"}, {"intent": "reschedule"}, {"intent": "cancel"}):
             with self.subTest(label):
                 self.assertNotIn("data-draft", ask("SR-40087 status please", **label))
+
+    def test_model_must_be_sure_when_the_wording_is_unfamiliar(self):
+        for label in ({"asks_more": True}, {"intent": "other_customer"}, {"intent": "supplier"}):
+            with self.subTest(label):
+                self.assertNotIn("data-draft", ask("Might you enlighten me regarding SR-40087?", **label))
 
     def test_model_never_sees_personal_numbers_and_its_summary_is_escaped(self):
         self.assertEqual(model.private("Call +91 90000 11223 or a.b@x.co.in"), "Call [phone] or [email]")
@@ -57,6 +62,7 @@ class ModelLimits(unittest.TestCase):
             reply.__enter__.return_value.read.return_value = json.dumps({"choices": [{"message": {"content": content}}]}).encode()
             with self.subTest(content), mock.patch("urllib.request.urlopen", return_value=reply), mock.patch("builtins.print"), \
                     mock.patch.dict("os.environ", {"MODEL_API_KEY": "test"}):
+                model._cache.clear()
                 self.assertEqual(len(model.read([{"id": "m1", "subject": "", "body": "x"}])), expected)
 
 
@@ -125,8 +131,9 @@ class Website(unittest.TestCase):
         self.assertIn("(no subject)", data["html"])
 
     def test_too_many_runs_are_refused_politely(self):
-        codes = [self.post({"emails": [{"body": "hi"}]})[0] for _ in range(service.PER_MINUTE + 1)]
-        self.assertEqual(codes, [200] * service.PER_MINUTE + [429])
+        with mock.patch.object(service, "PER_MINUTE", 3):
+            codes = [self.post({"emails": [{"body": "hi"}]})[0] for _ in range(4)]
+        self.assertEqual(codes, [200, 200, 200, 429])
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""The website's API: check the input, run the queue, return HTML. Nothing is stored or logged."""
+"""The website's API: check the input, run the queue, return HTML. Emails are never saved or logged."""
 import csv
 import io
 import json
@@ -16,7 +16,7 @@ from triage import triage
 IST = timezone(timedelta(hours=5, minutes=30))
 SAMPLE = Path(__file__).parent / "data" / "client-inbox.json"
 MAX_REQUEST, MAX_EMAILS, MAX_CHARS, MAX_TICKETS = 400_000, 40, 4000, 5000
-PER_MINUTE = 12  # requests per visitor, per server instance
+PER_MINUTE = 40  # requests per visitor, per server instance
 
 
 class BadInput(ValueError):
