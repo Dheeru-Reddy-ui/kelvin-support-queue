@@ -36,6 +36,8 @@ To run the website on your own computer:
 python serve.py
 ```
 
+The live site redeploys by itself when `main` changes on GitHub.
+
 To use the AI model as well, copy `.env.example` to `.env.local` and add a free key from [build.nvidia.com](https://build.nvidia.com). That file is git-ignored. The saved results in `output/` were made with the model.
 
 The note to the client is in [CLIENT_NOTE.md](CLIENT_NOTE.md).
