@@ -9,7 +9,6 @@ import json
 import os
 import re
 import time
-import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
@@ -110,6 +109,13 @@ def _shown():
             {"role": "assistant", "content": json.dumps({"emails": answered})}]
 
 
+def _retry_after(error):
+    try:
+        return max(0.0, float(error.headers["retry-after"]))
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return 1.0
+
+
 def _ask(batch, name):
     emails = [{"id": f"e{i}", "subject": private(m["subject"]), "body": private(m["body"])} for i, m in enumerate(batch)]
     body = {"model": name, "temperature": 0, "seed": 7, "max_tokens": 4000,
@@ -131,16 +137,12 @@ def _ask(batch, name):
             found = json.loads(content[content.index("{"):content.rindex("}") + 1])
             items = {x["id"]: x for x in found["emails"] if _valid(x)}
             return {m["id"]: items[f"e{i}"] for i, m in enumerate(batch) if f"e{i}" in items}
-        except urllib.error.HTTPError as error:
-            wait = float(error.headers.get("retry-after") or 1) if error.code in (429, 500, 502, 503) else 99
-            print(f"model call failed: HTTP {error.code}")  # status only; never log email text
-            if attempt == 2 or wait > 5:
+        except Exception as error:  # whatever goes wrong with the model, the strict rules must still run
+            code = getattr(error, "code", None)
+            print(f"model call failed: {f'HTTP {code}' if code else type(error).__name__}")  # never the email text
+            if attempt == 2 or isinstance(error, TimeoutError) or code in (400, 401, 403, 404):
                 return {}
-            time.sleep(wait)
-        except (OSError, ValueError, KeyError, TypeError, IndexError) as error:
-            print(f"model call failed: {type(error).__name__}")
-            if attempt == 2 or isinstance(error, TimeoutError):
-                return {}
+            time.sleep(min(_retry_after(error), 4))
     return {}
 
 

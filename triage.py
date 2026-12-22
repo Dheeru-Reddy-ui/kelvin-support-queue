@@ -122,8 +122,13 @@ def _decide(messages, tickets, export, now, export_is_fresh, labels):
 
     # 1. Risk first. Either the rules or the model can raise it, and neither can overrule the other.
     # Even one risky email in a thread stops any draft for the whole thread.
+    row = export.get(tickets[0]) if len(tickets) == 1 else None
+    visit = date.fromisoformat(row["visit_date"]) if row and row.get("visit_date") else None
+    visit_due = bool(row and export_is_fresh and row["status"] == "scheduled" and visit and visit <= now.date())
     for kind, urgent, pattern, why, action in RISKS:
         flagged = any(label.get(FLAG_FOR.get(kind)) for label in labels) or kind in intents
+        if kind == "complaint" and visit_due:
+            flagged = False  # someone chasing today's visit is handled in step 5, which is just as urgent
         if flagged or has(pattern, text):
             return out(PERSON, kind, why, action, urgent)
 
@@ -148,7 +153,6 @@ def _decide(messages, tickets, export, now, export_is_fresh, labels):
         return out(PERSON, "unclear", "No ticket number, so there is nothing to look up.", "Read and reply.")
 
     ticket_id = tickets[0]
-    row = export.get(ticket_id)
     hinglish = (all(label["hinglish"] for label in labels) if labels
                 else len(set(w.lower() for w in HINGLISH.findall(text))) >= 2)
 
@@ -166,10 +170,8 @@ def _decide(messages, tickets, export, now, export_is_fresh, labels):
         return out(PERSON, "stale_export", "The ticket export is more than 24 hours old, so its dates can't be trusted.",
                    "Load a fresh export and run again, or check the live system.")
 
-    visit = date.fromisoformat(row["visit_date"]) if row.get("visit_date") else None
-
     # 5. The visit is due today or already past. The customer is waiting, and the export can't say what happened.
-    if row["status"] == "scheduled" and visit and visit <= now.date():
+    if visit_due:
         asked = f"They have written {len(messages)} times. " if len(messages) > 1 else ""
         when = "today" if visit == now.date() else replies.day(visit)
         return out(PERSON, "visit_due",

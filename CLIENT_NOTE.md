@@ -15,7 +15,7 @@ I've built a first version, and your team can try it on Monday. It reads the ema
 **Where I'd push back**
 
 - **Replying to everything automatically.** The export was taken at 7 am. One customer wrote three times that day about a visit due between 10 and 1. An automatic reply would have repeated the booking to them three times.
-- **Sending everything to the model.** One email contains an Aadhaar number. This version removes it and uses no outside AI service. If we add one later, it should see only what it needs.
+- **Sending everything to the model.** One email contains an Aadhaar number. This version removes ID numbers, phone numbers and email addresses, then an outside AI model labels what the email is about. It never writes the reply. Before real emails go through it, we need your approval and a paid plan with agreed data terms.
 - **"Everything is in there."** The files have no sender addresses, refund records or installation steps. Without sender addresses, we can't confirm that the person asking about a ticket owns it.
 
 **What I'd do next**

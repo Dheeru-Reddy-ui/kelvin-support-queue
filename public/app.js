@@ -13,9 +13,13 @@ for (const [name, [subject, body]] of Object.entries(EXAMPLES)) {
   const b = document.createElement("button");
   b.type = "button";
   b.textContent = name;
-  b.addEventListener("click", () => { $("subject").value = subject; $("body").value = body; run(); });
+  b.setAttribute("aria-pressed", "false");
+  b.addEventListener("click", () => { $("subject").value = subject; $("body").value = body; unpress(); b.setAttribute("aria-pressed", "true"); run(); });
   document.querySelector(".examples").append(b);
 }
+
+function unpress() { document.querySelectorAll(".examples button").forEach(b => b.setAttribute("aria-pressed", "false")); }
+["subject", "body"].forEach(id => $(id).addEventListener("input", unpress));
 
 function choose(isMany, focus) {
   many = isMany;
@@ -30,7 +34,6 @@ function choose(isMany, focus) {
 function refresh() {
   const file = many && document.querySelector("[name=source]:checked").value === "file";
   $("upload").hidden = !file;
-  $("now").hidden = $("now-label").hidden = $("now-hint").hidden = many;
   $("go").textContent = many ? "Sort the inbox" : "Sort this email";
   $("error").textContent = "";
 }
@@ -61,38 +64,54 @@ async function payload() {
 }
 
 function readBy(d) {
-  if (d.model && d.labelled === d.emails) return `Read by ${d.model}, then checked against the ticket data.`;
+  const name = d.model?.includes("nemotron-3-ultra") ? "NVIDIA Nemotron 3 Ultra" : d.model;
+  if (d.model && d.labelled === d.emails) return `Read by ${name}, then checked against the ticket data.`;
   if (d.model && d.labelled) return `The AI model read ${d.labelled} of ${d.emails}. The rest used strict rules.`;
   return "The AI model isn't available right now, so strict rules were used. They pass more emails to a person.";
 }
 
+function reveal(element) {
+  const { top } = element.getBoundingClientRect();
+  if (top > innerHeight * 0.6 || top < 0) element.scrollIntoView();
+}
+
 async function run() {
-  controller?.abort();
-  const mine = controller = new AbortController();
-  const timer = setTimeout(() => mine.abort("slow"), 60000);
   const single = !many;
   $("error").textContent = "";
+  let body;
+  try { body = JSON.stringify(await payload()); }
+  catch (error) { $("error").textContent = error.message; return; }
+
+  controller?.abort();
+  const mine = controller = new AbortController();
+  let slow = false;
+  const timer = setTimeout(() => { slow = true; mine.abort(); }, 60000);
+  const panel = document.querySelector(".decision");
+  $("single").replaceChildren();
+  $("queue").replaceChildren();
+  $("empty").hidden = true;
+  $("status").textContent = single ? "Reading the email…" : "Reading the emails. This can take up to half a minute…";
+  panel.classList.add("busy");
+  reveal(panel);
   try {
-    const body = JSON.stringify(await payload());
-    $("results").replaceChildren();
-    $("status").textContent = "Reading and checking…";
-    $("go").disabled = true;
     const response = await fetch("api/sort", { method: "POST", headers: { "content-type": "application/json" }, body, signal: mine.signal });
     const data = await response.json().catch(() => ({ error: "Something went wrong on our side. Try again." }));
     if (!response.ok) throw new Error(data.error);
-    $("results").className = single ? "single" : "";
-    $("results").innerHTML = data.html;  // built and escaped by the server
-    wireReview($("results"), data.run);
-    $("status").textContent = (single ? "" : `${data.emails} emails sorted into ${data.cases} cases. `) + readBy(data);
-    $("status").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    const place = $(single ? "single" : "queue");
+    place.innerHTML = data.html;  // built and escaped by the server
+    wireReview(place, data.run);
+    $("status").textContent = (single ? "" : `${data.emails} emails sorted into ${data.cases} cases, listed below. `) + readBy(data);
+    if (!single) { $("empty").hidden = false; place.scrollIntoView(); }
   } catch (error) {
     if (mine !== controller) return;  // a newer run replaced this one
     $("status").textContent = "";
-    $("error").textContent = mine.signal.aborted ? "That took too long. Try again."
+    $("empty").hidden = false;
+    $("error").textContent = slow ? "That took too long. Try again."
       : error instanceof TypeError ? "We couldn't reach the server. Check your connection and try again." : error.message;
+    reveal($("error"));
   } finally {
     clearTimeout(timer);
-    if (mine === controller) $("go").disabled = false;
+    if (mine === controller) panel.classList.remove("busy");
   }
 }
 $("form").addEventListener("submit", e => { e.preventDefault(); run(); });
@@ -101,6 +120,19 @@ fetch("api/sort").then(r => r.json()).then(({ tickets }) => {
   for (const t of tickets) {
     const row = document.querySelector("tbody").insertRow();
     const day = t.visit_date && new Date(t.visit_date + "T00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
-    for (const text of [t.ticket, t.product, t.status.replaceAll("_", " "), day ? `${day}, ${t.slot}` : "None"]) row.insertCell().textContent = text;
+    const pick = document.createElement("button");
+    pick.type = "button";
+    pick.textContent = t.ticket;
+    pick.setAttribute("aria-label", `Ask about ${t.ticket}`);
+    pick.addEventListener("click", () => {
+      choose(false);
+      const box = $("body");
+      box.value = /SR-\d+/.test(box.value) ? box.value.replace(/SR-\d+/g, t.ticket) : box.value.trim() ? `${box.value.trim()} ${t.ticket}` : `Hi, when is the visit for ${t.ticket}?`;
+      unpress();
+      box.focus();
+      reveal(box);
+    });
+    row.insertCell().append(pick);
+    for (const text of [t.product, (t.status[0].toUpperCase() + t.status.slice(1)).replaceAll("_", " "), day ? `${day}, ${t.slot}` : "None"]) row.insertCell().textContent = text;
   }
 }).catch(() => { document.querySelector(".tickets").hidden = true; });

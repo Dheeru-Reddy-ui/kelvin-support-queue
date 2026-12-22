@@ -2,7 +2,7 @@
   "as_of": "2026-12-11T16:40:00+05:30",
   "exported_at": "2026-12-11T07:00:00+05:30",
   "export_is_fresh": true,
-  "labelled": 0,
+  "labelled": 24,
   "cases": [
     {
       "case": "No reference (m11)",
@@ -15,8 +15,8 @@
       "action": "Call the customer now. Ask them to keep the appliance unplugged and unused, then book a technician. Do not tell them by email that it is safe.",
       "urgent": true,
       "draft": null,
-      "read_by": "rules",
-      "summary": null,
+      "read_by": "model",
+      "summary": "Reports burning smell from microwave, asks if safe.",
       "ticket": null,
       "messages": [
         {
@@ -40,8 +40,8 @@
       "action": "Phone the technician or dispatch, then call the customer once.",
       "urgent": true,
       "draft": null,
-      "read_by": "rules",
-      "summary": null,
+      "read_by": "model",
+      "summary": "Third follow-up asking where the technician is.",
       "ticket": {
         "ticket": "SR-40112",
         "product": "Split AC",
@@ -81,8 +81,8 @@
       "action": "A senior team member should call today with a firm plan for the repair. Do not promise compensation by email.",
       "urgent": true,
       "draft": null,
-      "read_by": "rules",
-      "summary": null,
+      "read_by": "model",
+      "summary": "Third visit for leaking washing machine, threatens consumer forum.",
       "ticket": {
         "ticket": "SR-39877",
         "product": "Front-load washer",
@@ -110,8 +110,8 @@
       "action": "Pass to the technician's manager today. Call the customer, note what was paid and to whom, and confirm your policy on cash before replying.",
       "urgent": true,
       "draft": null,
-      "read_by": "rules",
-      "summary": null,
+      "read_by": "model",
+      "summary": "Reports rude technician who demanded cash.",
       "ticket": {
         "ticket": "SR-40093",
         "product": "Front-load washer",
@@ -139,8 +139,8 @@
       "action": "Cancel SR-40126 in the live system first, so no one is sent out. Then send this.",
       "urgent": true,
       "draft": "Hello,\n\nAs you asked, we have cancelled service request SR-40126 for your top-load washer. No technician will visit on Saturday 12 December.\n\nKelvin Home Appliances Support",
-      "read_by": "rules",
-      "summary": null,
+      "read_by": "model",
+      "summary": "Wants to cancel the service request.",
       "ticket": {
         "ticket": "SR-40126",
         "product": "Top-load washer",
@@ -168,8 +168,8 @@
       "action": "Look up the order and reply with the actual refund status. Do not quote a date you have not seen.",
       "urgent": false,
       "draft": null,
-      "read_by": "rules",
-      "summary": null,
+      "read_by": "model",
+      "summary": "Asks about refund for returned mixer grinder.",
       "ticket": null,
       "messages": [
         {
@@ -191,8 +191,8 @@
       "action": "Handle in the document system, not by email. Check whether an ID is really needed for this claim, and remove the ID from the mailbox under your retention policy.",
       "urgent": false,
       "draft": null,
-      "read_by": "rules",
-      "summary": null,
+      "read_by": "model",
+      "summary": "Submits Aadhaar for warranty claim.",
       "ticket": {
         "ticket": "SR-40141",
         "product": "Front-load washer",
@@ -220,8 +220,8 @@
       "action": "Look up the order and reply with the actual refund status. Do not quote a date you have not seen.",
       "urgent": false,
       "draft": null,
-      "read_by": "rules",
-      "summary": null,
+      "read_by": "model",
+      "summary": "Asks when refund will be processed.",
       "ticket": null,
       "messages": [
         {
@@ -243,8 +243,8 @@
       "action": "Look it up in the live system. Do not tell the customer it does not exist.",
       "urgent": false,
       "draft": null,
-      "read_by": "rules",
-      "summary": null,
+      "read_by": "model",
+      "summary": "Asks when the visit is scheduled.",
       "ticket": null,
       "messages": [
         {
@@ -266,8 +266,8 @@
       "action": "Book it or send your booking steps. If you share the standard steps, this can become a draft.",
       "urgent": false,
       "draft": null,
-      "read_by": "rules",
-      "summary": null,
+      "read_by": "model",
+      "summary": "Wants to book geyser installation.",
       "ticket": null,
       "messages": [
         {
@@ -289,8 +289,8 @@
       "action": "Assign a technician and send the date instead. Send this only if you cannot assign one today.",
       "urgent": false,
       "draft": "Namaste,\n\nAapke refrigerator ki service request (SR-40130) humein mil gayi hai, lekin abhi technician assign nahi hua hai. Isliye hum abhi visit ki date nahi bata sakte.\n\nIntezaar ke liye hum maafi chahte hain.\n\nKelvin Home Appliances Support",
-      "read_by": "rules",
-      "summary": null,
+      "read_by": "model",
+      "summary": "Asks when fridge repair technician will come.",
       "ticket": {
         "ticket": "SR-40130",
         "product": "Refrigerator",
@@ -318,8 +318,8 @@
       "action": "Ask the parts team for a date and add it. If there is none yet, send this.",
       "urgent": false,
       "draft": "Hello,\n\nThe repair of your chimney (SR-40102) is waiting for a part, so a visit has not been booked yet. We don't have a date for the part at the moment.\n\nWe're sorry for the wait.\n\nKelvin Home Appliances Support",
-      "read_by": "rules",
-      "summary": null,
+      "read_by": "model",
+      "summary": "Asks for status of service request.",
       "ticket": {
         "ticket": "SR-40102",
         "product": "Chimney",
@@ -347,8 +347,8 @@
       "action": "Search for the customer by email address. Send this only if you cannot find them.",
       "urgent": false,
       "draft": "Hello,\n\nWe could not find your request from the number SR-4011. Our ticket numbers have five digits after SR, so one may be missing.\n\nPlease reply with the full number, or the phone number you used when you booked.\n\nKelvin Home Appliances Support",
-      "read_by": "rules",
-      "summary": null,
+      "read_by": "model",
+      "summary": "Asks for status of service request.",
       "ticket": null,
       "messages": [
         {
@@ -370,8 +370,8 @@
       "action": "Check that the sender is the customer on this ticket, and that the visit has not changed since the export.",
       "urgent": false,
       "draft": "Hello,\n\nThe technician visit for your split AC (SR-40087) is booked for Saturday 12 December, 2 pm to 5 pm.\n\nIf that time doesn't work for you, reply to this email and we'll help you change it.\n\nKelvin Home Appliances Support",
-      "read_by": "rules",
-      "summary": null,
+      "read_by": "model",
+      "summary": "Asks for status of service request.",
       "ticket": {
         "ticket": "SR-40087",
         "product": "Split AC",
@@ -399,8 +399,8 @@
       "action": "Check that the sender is the customer on this ticket, and that the visit has not changed since the export.",
       "urgent": false,
       "draft": "Hello,\n\nThe technician visit for your dishwasher (SR-40155) is booked for Tuesday 15 December, 10 am to 1 pm.\n\nIf that time doesn't work for you, reply to this email and we'll help you change it.\n\nKelvin Home Appliances Support",
-      "read_by": "rules",
-      "summary": null,
+      "read_by": "model",
+      "summary": "Asks to confirm service date.",
       "ticket": {
         "ticket": "SR-40155",
         "product": "Dishwasher",
@@ -429,8 +429,8 @@
       "action": "Check that the sender is the customer on this ticket, and that the visit has not changed since the export.",
       "urgent": false,
       "draft": "Hello,\n\nThe technician visit for your refrigerator (SR-40099) is booked for Saturday 12 December, 10 am to 1 pm.\n\nIf that time doesn't work for you, reply to this email and we'll help you change it.\n\nKelvin Home Appliances Support",
-      "read_by": "rules",
-      "summary": null,
+      "read_by": "model",
+      "summary": "Asks if visit is tomorrow.",
       "ticket": {
         "ticket": "SR-40099",
         "product": "Refrigerator",
@@ -464,8 +464,8 @@
       "action": "Check that the sender is the customer on this ticket, and that the visit has not changed since the export.",
       "urgent": false,
       "draft": "Hello,\n\nThe technician visit for your split AC (SR-40144) is booked for Saturday 12 December, 2 pm to 5 pm.\n\nIf that time doesn't work for you, reply to this email and we'll help you change it.\n\nKelvin Home Appliances Support",
-      "read_by": "rules",
-      "summary": null,
+      "read_by": "model",
+      "summary": "Asks if service is confirmed for tomorrow.",
       "ticket": {
         "ticket": "SR-40144",
         "product": "Split AC",
@@ -493,8 +493,8 @@
       "action": "Check that the sender is the customer on this ticket, and that the visit has not changed since the export.",
       "urgent": false,
       "draft": "Hello,\n\nThe technician visit for your water purifier (SR-40118) is booked for Sunday 13 December, 10 am to 1 pm.\n\nIf that time doesn't work for you, reply to this email and we'll help you change it.\n\nKelvin Home Appliances Support",
-      "read_by": "rules",
-      "summary": null,
+      "read_by": "model",
+      "summary": "Asks for update on service request.",
       "ticket": {
         "ticket": "SR-40118",
         "product": "Water purifier",
@@ -522,8 +522,8 @@
       "action": "Check that the sender is the customer on this ticket, and that the visit has not changed since the export.",
       "urgent": false,
       "draft": "Namaste,\n\nAapke microwave ki service (SR-40133) Monday 14 December ko 2 pm se 5 pm ke beech booked hai.\n\nAgar yeh time theek nahi hai, toh isi email par reply karke bata dijiye.\n\nKelvin Home Appliances Support",
-      "read_by": "rules",
-      "summary": null,
+      "read_by": "model",
+      "summary": "Asks when service request will happen.",
       "ticket": {
         "ticket": "SR-40133",
         "product": "Microwave",
@@ -551,8 +551,8 @@
       "action": "Forward to accounts. Check the invoice and bank details against your records before paying.",
       "urgent": false,
       "draft": null,
-      "read_by": "rules",
-      "summary": null,
+      "read_by": "model",
+      "summary": "Supplier payment reminder for compressor spares.",
       "ticket": null,
       "messages": [
         {
@@ -574,8 +574,8 @@
       "action": "Archive. No reply needed.",
       "urgent": false,
       "draft": null,
-      "read_by": "rules",
-      "summary": null,
+      "read_by": "model",
+      "summary": "Sales pitch for AI support platform.",
       "ticket": null,
       "messages": [
         {

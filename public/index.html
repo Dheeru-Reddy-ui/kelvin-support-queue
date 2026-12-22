@@ -3,19 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Support inbox sorter</title>
+<title>Kelvin support inbox sorter</title>
 <meta name="description" content="Paste a customer email and see where it should go, and a draft reply when the ticket data has the answer.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2317604a'/%3E%3Cpath d='M6 10l10 8 10-8v13H6z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d3fc4'/%3E%3Cpath d='M7 9h18M7 16h12M7 23h6' stroke='%23fff' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/instrument.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<header>
-  <h1>Support inbox sorter</h1>
-  <p>Paste a customer email to see who should handle it. If the ticket data has the answer, you also get a draft reply to check. Nothing is ever sent.</p>
-</header>
+<a class="skip" href="#body">Skip to the email box</a>
+<div class="top">
+  <a class="logo" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M7 9h18M7 16h12M7 23h6"/></svg>Kelvin inbox sorter</a>
+  <nav aria-label="Page"><a href="#how">How it decides</a><a href="#results-title">Test results</a></nav>
+</div>
 
-<div class="tool">
+<div class="hero" id="top">
+  <h1>Know what to do with every customer email</h1>
+  <p>Paste one in. You'll see who should handle it and why, with a draft reply when the ticket data has the answer. A person always presses send.</p>
+</div>
+
+<div class="desk">
   <form id="form" novalidate>
     <div class="tabs" role="tablist" aria-label="What to sort">
       <button type="button" role="tab" id="tab-one" aria-controls="panel-one" aria-selected="true">One email</button>
@@ -25,45 +33,89 @@
     <div role="tabpanel" id="panel-one" aria-labelledby="tab-one">
       <p class="label" id="try">Try an example</p>
       <div class="examples" role="group" aria-labelledby="try"></div>
-      <label for="subject">Subject (optional)</label>
+      <label for="subject">Subject <span>(optional)</span></label>
       <input id="subject" maxlength="300" autocomplete="off">
       <label for="body">Email</label>
       <textarea id="body" rows="6" maxlength="3500" placeholder="Hi, when is the visit for SR-40087?"></textarea>
+      <details>
+        <summary>Change the demo's date and time</summary>
+        <label for="now">Pretend the time is</label>
+        <input type="datetime-local" id="now" value="2026-12-11T15:00">
+        <p class="hint">The sample tickets are from 11 December, 7 am. After a day they count as out of date, and drafts stop.</p>
+      </details>
     </div>
 
     <div role="tabpanel" id="panel-many" aria-labelledby="tab-many" hidden>
-      <label class="choice"><input type="radio" name="source" value="sample" checked> The 24 sample emails from the client</label>
-      <label class="choice"><input type="radio" name="source" value="file"> My own file</label>
+      <label class="choice"><input type="radio" name="source" value="sample" checked><span><b>The client's sample inbox</b>24 emails from one day, with their tickets</span></label>
+      <label class="choice"><input type="radio" name="source" value="file"><span><b>My own files</b>Up to 40 emails, JSON or CSV</span></label>
       <div id="upload" hidden>
-        <label for="inbox-file">Emails, JSON or CSV, up to 40</label>
+        <label for="inbox-file">Emails</label>
         <input type="file" id="inbox-file" accept=".json,.csv">
-        <p class="hint">Each email needs a <b>body</b>. The <b>subject</b>, <b>received</b> and <b>id</b> are optional.</p>
-        <label for="tickets-file">Tickets, JSON or CSV (optional)</label>
+        <p class="hint">Needs a <b>body</b> column. <b>subject</b>, <b>received</b> and <b>id</b> are optional.</p>
+        <label for="tickets-file">Tickets <span>(optional)</span></label>
         <input type="file" id="tickets-file" accept=".json,.csv">
-        <p class="hint">Columns: <b>ticket</b>, <b>product</b>, <b>status</b>, <b>visit_date</b>, <b>slot</b>. Without this, the sample tickets are used.</p>
+        <p class="hint">Columns: <b>ticket</b>, <b>product</b>, <b>status</b>, <b>visit_date</b>, <b>slot</b>. Without a file, the sample tickets are used.</p>
       </div>
     </div>
 
-    <label for="now" id="now-label">Pretend the time is</label>
-    <input type="datetime-local" id="now" value="2026-12-11T15:00">
-    <p class="hint" id="now-hint">The sample tickets were exported on 11 December at 7 am. More than a day later, they count as out of date.</p>
-
     <button id="go">Sort this email</button>
     <p id="error" role="alert"></p>
-    <p class="hint">Use made-up emails only. ID numbers, phone numbers and email addresses are removed before the text goes to the AI model, but names and other details are not.</p>
+    <p class="hint last">Please use made-up emails. ID numbers, phone numbers and email addresses are removed before an AI model reads the text. Names are not.</p>
   </form>
 
-  <section class="tickets" aria-labelledby="tickets-title">
-    <h2 id="tickets-title">Sample tickets</h2>
-    <p class="hint">Use one of these numbers in your email.</p>
-    <div class="scroll" tabindex="0" role="region" aria-labelledby="tickets-title">
-      <table><thead><tr><th scope="col">Ticket</th><th scope="col">Product</th><th scope="col">Status</th><th scope="col">Visit</th></tr></thead><tbody></tbody></table>
+  <section class="decision" aria-label="Decision">
+    <div id="empty">
+      <h2>Each email goes to one of four places</h2>
+      <dl>
+        <div class="approve"><dt>Reply ready to check</dt><dd class="quote">“Hi, when is the technician visit for SR-40087?”</dd><dd>The ticket data answers it. Read the draft and approve.</dd></div>
+        <div class="step"><dt>Do one thing first, then reply</dt><dd class="quote">“Please cancel SR-40126, it is working now.”</dd><dd>Cancel the visit in your system, then send the draft.</dd></div>
+        <div class="person"><dt>Needs a person</dt><dd class="quote">“There is a burning smell every time I switch the AC on.”</dd><dd>Danger, complaints, refunds, or anything unclear. No draft.</dd></div>
+        <div class="other"><dt>Not a customer</dt><dd class="quote">“Our invoice for packing foam is still unpaid.”</dd><dd>Suppliers and sales pitches. Pass on or ignore.</dd></div>
+      </dl>
     </div>
+    <p id="status" role="status"></p>
+    <div id="single"></div>
   </section>
 </div>
 
-<p id="status" role="status"></p>
-<div id="results"></div>
+<div id="queue"></div>
+
+<section class="band tickets" aria-labelledby="tickets-title">
+  <div>
+    <h2 id="tickets-title">Tickets you can ask about</h2>
+    <p>These came with the client's sample. Pick one to put its number in your email.</p>
+  </div>
+  <div class="scroll" tabindex="0" role="region" aria-labelledby="tickets-title">
+    <table><thead><tr><th scope="col">Ticket</th><th scope="col">Product</th><th scope="col">Status</th><th scope="col">Visit</th></tr></thead><tbody></tbody></table>
+  </div>
+</section>
+
+<section class="band" id="how" aria-labelledby="how-title">
+  <div><h2 id="how-title">How it decides</h2><p>The AI model reads the email. It never writes the reply or supplies a date.</p></div>
+  <ol class="steps">
+    <li><b>Remove private numbers</b>ID numbers go first, before anything else reads the email.</li>
+    <li><b>Look for risk</b>The model and a set of fixed rules both look for danger, threats and misconduct. If either finds one, a person takes over.</li>
+    <li><b>Check the ticket</b>If the ticket is missing, out of date or due today, no draft is offered.</li>
+    <li><b>Fill in the reply</b>Dates and times are copied from the ticket into fixed wording, so the AI can't invent one.</li>
+  </ol>
+</section>
+
+<section class="band" aria-labelledby="results-title">
+  <div><h2 id="results-title">Test results</h2><p>56 emails written before the AI was connected, and never used to tune it.</p></div>
+  <div class="scroll" tabindex="0" role="region" aria-labelledby="results-title">
+    <table class="scores">
+      <thead><tr><th scope="col">What we measured</th><th scope="col">With the AI model</th><th scope="col">Fixed rules only</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Drafts that shouldn't exist</th><td><b>0</b></td><td>0</td></tr>
+        <tr><th scope="row">Urgent emails flagged</th><td><b>11 of 11</b></td><td>5 of 11</td></tr>
+        <tr><th scope="row">Sent to the right place</th><td><b>55 of 56</b></td><td>39 of 56</td></tr>
+      </tbody>
+    </table>
+    <p class="hint">The one miss was over-cautious: a status question that also mentioned a cooking smell went to a person. If the model is busy, the fixed rules take over and the page says so.</p>
+  </div>
+</section>
+
+<footer>A demo with made-up data. Emails are not saved, and nothing is ever sent.</footer>
 <script src="review.js"></script>
 <script src="app.js"></script>
 </body>

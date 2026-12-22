@@ -131,7 +131,7 @@ class Privacy(unittest.TestCase):
 
     def test_command_runs_and_no_output_file_contains_the_id_number(self):
         with tempfile.TemporaryDirectory() as out:
-            done = subprocess.run([sys.executable, str(ROOT / "run.py"), "--out", out], capture_output=True, encoding="utf-8")
+            done = subprocess.run([sys.executable, str(ROOT / "run.py"), "--rules", "--out", out], capture_output=True, encoding="utf-8")
             self.assertEqual(done.returncode, 0, done.stderr)
             files = list(Path(out).iterdir())
             self.assertEqual(len(files), 3)

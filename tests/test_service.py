@@ -1,4 +1,5 @@
 """The website's API: bad input gets a clear message, and the model can never add a risk."""
+import http.client
 import json
 import sys
 import threading
@@ -17,6 +18,10 @@ from serve import Local  # noqa: E402
 
 PLAIN = {"intent": "visit_status", "asks_more": False, "danger": False, "staff_conduct": False, "escalation": False,
          "hinglish": False, "summary": "Asks for the visit date."}
+
+
+def http_error(code, wait):
+    return urllib.error.HTTPError("u", code, "", {"retry-after": wait}, None)
 
 
 def ask(body, now="2026-12-11T15:00", **label):
@@ -65,6 +70,30 @@ class ModelLimits(unittest.TestCase):
                 model._cache.clear()
                 self.assertEqual(len(model.read([{"id": "m1", "subject": "", "body": "x"}])), expected)
 
+    def test_private_details_never_leave_for_the_model(self):
+        private = ("4521 8890 1234", "98765 43210", "+91-9876543210", "asha@example.com")
+        with mock.patch("urllib.request.urlopen", side_effect=TimeoutError()) as sent, mock.patch("builtins.print"), \
+                mock.patch.dict("os.environ", {"MODEL_API_KEY": "test"}):
+            model._cache.clear()
+            service.handle({"emails": [{"subject": " ".join(private), "body": "Reach me: " + ", ".join(private)}],
+                            "now": "2026-12-11T15:00:00+05:30"}, model.read)
+        request = json.loads(sent.call_args.args[0].data)["messages"][-1]["content"]
+        self.assertIn("Reach me", request)
+        for detail in private:
+            self.assertNotIn(detail, request)
+
+    def test_no_model_failure_can_stop_the_queue(self):
+        empty = mock.MagicMock()
+        empty.__enter__.return_value.read.return_value = b'{"choices": [{"message": {"content": null}}]}'
+        for failure in (TimeoutError(), ConnectionResetError(), http.client.IncompleteRead(b""), http_error(429, "soon"),
+                        http_error(500, None), http_error(401, None), RuntimeError(), empty):
+            calls = {"return_value": failure} if failure is empty else {"side_effect": failure}
+            with self.subTest(repr(failure)), mock.patch("urllib.request.urlopen", **calls), mock.patch("time.sleep"), \
+                    mock.patch("builtins.print"), mock.patch.dict("os.environ", {"MODEL_API_KEY": "test"}):
+                model._cache.clear()
+                reply = service.handle({"sample": True}, model.read)
+                self.assertEqual((reply["labelled"], reply["cases"]), (0, 21))
+
 
 class Website(unittest.TestCase):
     @classmethod
@@ -96,7 +125,7 @@ class Website(unittest.TestCase):
 
     def test_page_sample_and_tickets_load(self):
         with urllib.request.urlopen(self.url + "/") as r:
-            self.assertIn(b"Support inbox sorter", r.read())
+            self.assertIn(b"Kelvin support inbox sorter", r.read())
         with urllib.request.urlopen(self.url + "/api/sort") as r:
             self.assertEqual(len(json.load(r)["tickets"]), 13)
         status, data = self.post({"sample": True})
