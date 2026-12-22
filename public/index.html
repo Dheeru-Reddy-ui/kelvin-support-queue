@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support inbox sorter</title>
+<meta name="description" content="Paste a customer email and see where it should go, and a draft reply when the ticket data has the answer.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2317604a'/%3E%3Cpath d='M6 10l10 8 10-8v13H6z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <h1>Support inbox sorter</h1>
+  <p>Paste a customer email to see who should handle it. If the ticket data has the answer, you also get a draft reply to check. Nothing is ever sent.</p>
+</header>
+
+<div class="tool">
+  <form id="form" novalidate>
+    <div class="tabs" role="tablist" aria-label="What to sort">
+      <button type="button" role="tab" id="tab-one" aria-controls="panel-one" aria-selected="true">One email</button>
+      <button type="button" role="tab" id="tab-many" aria-controls="panel-many" aria-selected="false" tabindex="-1">Whole inbox</button>
+    </div>
+
+    <div role="tabpanel" id="panel-one" aria-labelledby="tab-one">
+      <p class="label" id="try">Try an example</p>
+      <div class="examples" role="group" aria-labelledby="try"></div>
+      <label for="subject">Subject (optional)</label>
+      <input id="subject" maxlength="300" autocomplete="off">
+      <label for="body">Email</label>
+      <textarea id="body" rows="6" maxlength="3500" placeholder="Hi, when is the visit for SR-40087?"></textarea>
+    </div>
+
+    <div role="tabpanel" id="panel-many" aria-labelledby="tab-many" hidden>
+      <label class="choice"><input type="radio" name="source" value="sample" checked> The 24 sample emails from the client</label>
+      <label class="choice"><input type="radio" name="source" value="file"> My own file</label>
+      <div id="upload" hidden>
+        <label for="inbox-file">Emails, JSON or CSV, up to 40</label>
+        <input type="file" id="inbox-file" accept=".json,.csv">
+        <p class="hint">Each email needs a <b>body</b>. The <b>subject</b>, <b>received</b> and <b>id</b> are optional.</p>
+        <label for="tickets-file">Tickets, JSON or CSV (optional)</label>
+        <input type="file" id="tickets-file" accept=".json,.csv">
+        <p class="hint">Columns: <b>ticket</b>, <b>product</b>, <b>status</b>, <b>visit_date</b>, <b>slot</b>. Without this, the sample tickets are used.</p>
+      </div>
+    </div>
+
+    <label for="now" id="now-label">Pretend the time is</label>
+    <input type="datetime-local" id="now" value="2026-12-11T15:00">
+    <p class="hint" id="now-hint">The sample tickets were exported on 11 December at 7 am. More than a day later, they count as out of date.</p>
+
+    <button id="go">Sort this email</button>
+    <p id="error" role="alert"></p>
+    <p class="hint">Use made-up emails only. ID numbers, phone numbers and email addresses are removed before the text goes to the AI model, but names and other details are not.</p>
+  </form>
+
+  <section class="tickets" aria-labelledby="tickets-title">
+    <h2 id="tickets-title">Sample tickets</h2>
+    <p class="hint">Use one of these numbers in your email.</p>
+    <div class="scroll" tabindex="0" role="region" aria-labelledby="tickets-title">
+      <table><thead><tr><th scope="col">Ticket</th><th scope="col">Product</th><th scope="col">Status</th><th scope="col">Visit</th></tr></thead><tbody></tbody></table>
+    </div>
+  </section>
+</div>
+
+<p id="status" role="status"></p>
+<div id="results"></div>
+<script src="review.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

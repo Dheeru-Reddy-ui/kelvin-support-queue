@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Support review queue</title>
-<style>
-:root { --ink:#1c2421; --soft:#5a6661; --line:#d5dcd8; --bg:#f2f5f3; --card:#fff; --go:#17604a; --alert:#a32a18; }
+<style>:root { --ink:#1c2421; --soft:#5a6661; --line:#d5dcd8; --bg:#f2f5f3; --card:#fff; --go:#17604a; --alert:#a32a18; }
 * { box-sizing:border-box; }
 body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 "Segoe UI",system-ui,sans-serif; }
 header, main { max-width:1080px; margin:auto; padding:0 20px; }
@@ -45,19 +44,17 @@ button:disabled { background:#e3e8e5; border-color:#c6cec9; color:#5a6661; curso
 .card.done .emails { opacity:.65; }
 .warning { background:#fdecea; color:var(--alert); padding:12px; border-radius:6px; font-weight:600; }
 @media (max-width:760px) { .card { grid-template-columns:1fr; } .emails { border-right:0; border-bottom:1px solid var(--line); } .bar { position:static; } .bar .right { margin-left:0; } }
+.read { color:var(--soft); font-size:15px; }
+.end { height:40px; }
 </style>
 </head>
-<body data-run="2026-12-11T16:40:00+05:30">
+<body data-run="2df0c415a7008797">
 <header>
   <h1>Support review queue</h1>
   <p>24 emails sorted into 21 cases, as of Fri 11 Dec, 16:40. Ticket details come from the export taken Fri 11 Dec, 07:00.
   Nothing is sent from this page. Approving a reply copies it, so you can paste it into your mailbox.</p>
-  
 </header>
-<nav class="bar" aria-label="Queue sections"><div><a href="#g0"><b>5</b> Urgent</a><a href="#g1"><b>5</b> Needs a person</a><a href="#g2"><b>3</b> Do one thing first, then reply</a><a href="#g3"><b>6</b> Reply ready to check</a><a href="#g4"><b>2</b> Not a customer</a>
-  <span class="right"><span id="progress" role="status"></span><button class="quiet" id="download">Download review log</button></span>
-</div></nav>
-<main><h2 class="group" id="g0">Urgent <small>5 cases, 7 emails. Work these first</small></h2>
+<nav class="bar" aria-label="Queue sections"><div><a href="#g0"><b>5</b> Urgent</a><a href="#g1"><b>5</b> Needs a person</a><a href="#g2"><b>3</b> Do one thing first, then reply</a><a href="#g3"><b>6</b> Reply ready to check</a><a href="#g4"><b>2</b> Not a customer</a><span class="right"><span id="progress" role="status"></span><button class="quiet" id="download">Download review log</button></span></div></nav><main><h2 class="group" id="g0">Urgent <small>5 cases, 7 emails. Work these first</small></h2>
 <section class="card" data-case="No reference (m11)" data-lane="person" data-kind="safety" data-emails="m11">
   <div class="emails"><article><p class="meta">m11 · Fri 11 Dec, 10:59</p><h3>Burning smell from the microwave</h3><p class="body">The microwave started smelling of burning plastic while heating milk and the display went off. I have unplugged it. Is it safe to use? Do I need a technician? Model KMW-25, bought in October.</p></article></div>
   <div class="work">
@@ -348,7 +345,7 @@ Kelvin Home Appliances Support</textarea></label>
   <div class="emails"><article><p class="meta">m06 · Fri 11 Dec, 09:20</p><h3>Invoice 2291 – payment reminder</h3><p class="body">Dear team, this is a reminder that invoice 2291 for compressor spares (Lot 14) is overdue by 21 days. Kindly arrange payment. Regards, Accounts, Sharma Cooling Components Pvt Ltd.</p></article></div>
   <div class="work">
     <h2>No reference (m06) </h2>
-    <p>A supplier&#x27;s payment reminder, not a customer.</p>
+    <p>From a supplier, not a customer.</p>
     <p class="action"><b>What to do:</b> Forward to accounts. Check the invoice and bank details against your records before paying.</p>
     
     <div class="buttons"><button data-do="handled">Mark as handled</button><button class="quiet" data-do="wrong">Sorted wrongly</button><button class="quiet" data-do="" hidden>Undo</button></div>
@@ -367,10 +364,11 @@ Kelvin Home Appliances Support</textarea></label>
     <label class="note" hidden>What should have happened?<input data-note maxlength="300"></label>
     <p class="state" role="status"></p>
   </div>
-</section><p style="height:40px"></p></main>
-<script>
-const KEY = "review:" + document.body.dataset.run;
-const cards = [...document.querySelectorAll(".card")];
+</section><p class="end"></p></main>
+<script>// The review buttons. Shared by the website and the offline report.
+function wireReview(root, run) {
+const KEY = "review:" + run;
+const cards = [...root.querySelectorAll(".card")];
 const LABEL = { approved: "Approved", handled: "Handled", wrong: "Marked as sorted wrongly" };
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
@@ -395,7 +393,7 @@ function show(card, copied) {
   const edited = s.edited ? " with edits" : "";
   const tail = copied === true ? ". Copied, ready to paste." : copied === false ? ". Could not copy; select the text and copy it yourself." : ".";
   card.querySelector(".state").textContent = done ? LABEL[s.decision] + edited + tail : "";
-  document.getElementById("progress").textContent =
+  root.querySelector("#progress").textContent =
     cards.filter(c => saved[c.dataset.case]?.decision).length + " of " + cards.length + " cases done";
 }
 
@@ -417,7 +415,7 @@ for (const card of cards) {
   show(card);
 }
 
-document.getElementById("download").addEventListener("click", () => {
+root.querySelector("#download").addEventListener("click", () => {
   // Quote every cell, and stop spreadsheets from running a note that starts like a formula.
   const cell = v => '"' + String(v ?? "").replace(/^[=+\-@\t\r]/, "'$&").replaceAll('"', '""') + '"';
   const rows = [["case", "emails", "lane", "kind", "decision", "edited", "note", "decided_at"]];
@@ -431,6 +429,8 @@ document.getElementById("download").addEventListener("click", () => {
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 });
-</script>
+}
+
+wireReview(document.body, document.body.dataset.run);</script>
 </body>
 </html>

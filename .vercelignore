@@ -1,0 +1,6 @@
+docs
+output
+evals
+tests
+.env*
+__pycache__

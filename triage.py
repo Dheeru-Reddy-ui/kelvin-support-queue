@@ -1,7 +1,10 @@
-"""Decide what may happen to each email. No network, no model, nothing is sent.
+"""Decide what may happen to each email. Nothing is sent.
 
 The rule everything here follows: a reply is drafted only when the ticket export
 states the answer. If anything is uncertain, the email goes to a person with a reason.
+
+A model can label the emails first (see model.py). Its labels can send an email to a person, or let an
+unusually worded status question through. They cannot override a risk rule or supply a fact.
 """
 import re
 from datetime import date, datetime, timedelta
@@ -58,9 +61,9 @@ INSTALL = r"\binstall"
 STATUS = (r"\bstatus\b|\bwhen\b|\bwhat (?:time|date|day)\b|\bany update|\bconfirm|\bwhere is my technician|\bstill nobody\b|"
           r"\btomorrow or not\b|\bvisit\?|\bkab\b")
 CANCEL_REQUEST = r"\b(?:please|pls|kindly|want to|like to) cancel\b|\bcancel (?:my|the|this|sr)\b"
-NEGATED = r"\bnot\b|n't\b|\bnever\b|\bmat\b|\bwithout\b"
+NEGATED = r"(?:\bnot|n['’]?t|\bnever|\bmat|\bwithout)\W+(?:\w+\W+){0,2}cancel|cancel\w*\W+(?:mat|nahi)\b"
 
-# A visit-date reply is drafted only if every word of the email is on this list. Listing the bad
+# Without a model, a visit-date reply is drafted only if every word of the email is on this list. Listing the bad
 # phrases instead does not work: there is always one more ("technician took money and left").
 # A word we did not think of costs a person a minute. It cannot cause a wrong reply.
 PLAIN_STATUS_WORDS = set("""
@@ -95,24 +98,39 @@ def _case_key(message):
     return (" + ".join(refs) if refs else f"No reference ({message['id']})"), tickets
 
 
-def _decide(messages, tickets, export, now, export_is_fresh):
-    """Return the decision for one case (all emails about the same ticket)."""
+FLAG_FOR = {"safety": "danger", "conduct": "staff_conduct", "complaint": "escalation"}
+NOT_CUSTOMER = {
+    "supplier": ("From a supplier, not a customer.",
+                 "Forward to accounts. Check the invoice and bank details against your records before paying."),
+    "sales_pitch": ("Sales pitch, not a customer.", "Archive. No reply needed."),
+    "other_business": ("Not from a customer.", "Forward to the right team."),
+}
+
+
+def _decide(messages, tickets, export, now, export_is_fresh, labels):
+    """Return the decision for one case (all emails about the same ticket).
+
+    `labels` holds the model's labels for these emails, or is empty if it did not label all of them.
+    """
     text = "\n".join(f"{m['subject']}\n{m['body']}" for m in messages)
+    intents = {label["intent"] for label in labels}
 
     def out(lane, kind, why, action, urgent=False, draft=None):
         return dict(lane=lane, kind=kind, why=why, action=action, urgent=urgent, draft=draft)
 
-    # 1. Risk first. Even one risky email in a thread stops any draft for the whole thread.
+    # 1. Risk first. Either the rules or the model can raise it, and neither can overrule the other.
+    # Even one risky email in a thread stops any draft for the whole thread.
     for kind, urgent, pattern, why, action in RISKS:
-        if has(pattern, text):
+        flagged = any(label.get(FLAG_FOR.get(kind)) for label in labels) or kind in intents
+        if flagged or has(pattern, text):
             return out(PERSON, kind, why, action, urgent)
 
     # 2. Mail that is not from a customer.
-    if not tickets and has(SUPPLIER, text):
-        return out(OTHER, "supplier", "A supplier's payment reminder, not a customer.",
-                   "Forward to accounts. Check the invoice and bank details against your records before paying.")
-    if not tickets and has(SALES, text):
-        return out(OTHER, "sales_pitch", "Sales pitch, not a customer.", "Archive. No reply needed.")
+    if not tickets:
+        kind = (next(iter(intents)) if len(intents) == 1 else None) if labels else (
+            "supplier" if has(SUPPLIER, text) else "sales_pitch" if has(SALES, text) else None)
+        if kind in NOT_CUSTOMER:
+            return out(OTHER, kind, *NOT_CUSTOMER[kind])
 
     # 3. Things we can't read reliably or have no data for.
     if any(c.isalpha() and ord(c) > 0x24F for c in text):
@@ -121,15 +139,16 @@ def _decide(messages, tickets, export, now, export_is_fresh):
     if len(tickets) > 1:
         return out(PERSON, "several_tickets", "Mentions more than one ticket.",
                    "Check each ticket and send one reply.")
-    if not tickets and has(INSTALL, text):
+    if not tickets and (has(INSTALL, text) or "installation" in intents):
         return out(PERSON, "installation", "New installation request. We were not given your booking steps.",
                    "Book it or send your booking steps. If you share the standard steps, this can become a draft.")
     if not tickets:
-        return out(PERSON, "unclear", "No ticket number and no request we recognise.", "Read and reply.")
+        return out(PERSON, "unclear", "No ticket number, so there is nothing to look up.", "Read and reply.")
 
     ticket_id = tickets[0]
     row = export.get(ticket_id)
-    hinglish = len(set(w.lower() for w in HINGLISH.findall(text))) >= 2
+    hinglish = (all(label["hinglish"] for label in labels) if labels
+                else len(set(w.lower() for w in HINGLISH.findall(text))) >= 2)
 
     # 4. Ticket number problems. Never guess which ticket the customer meant.
     if not re.fullmatch(r"SR-\d{5}", ticket_id):
@@ -157,10 +176,12 @@ def _decide(messages, tickets, export, now, export_is_fresh):
                    "Phone the technician or dispatch, then call the customer once.", urgent=True)
 
     # 6. Changes to a booking. A person makes the change before the customer is told.
-    if has(RESCHEDULE, text):
+    if has(RESCHEDULE, text) or "reschedule" in intents:
         return out(PERSON, "reschedule", "Wants to change a visit.", "Rebook in the live system, then reply.")
-    if has(CANCEL, text):
-        if row["status"] != "scheduled" or not visit or has(NEGATED, text) or not has(CANCEL_REQUEST, text):
+    simple = all(not label["asks_more"] for label in labels)
+    if has(CANCEL, text) or "cancel" in intents:
+        clear = intents == {"cancel"} and simple if labels else has(CANCEL_REQUEST, text)
+        if row["status"] != "scheduled" or not visit or has(NEGATED, text) or not clear:
             return out(PERSON, "cancel", "Mentions cancelling, but it is not a clear request to cancel a booked visit.",
                        "Check the ticket, then reply.")
         return out(STEP, "cancel", f"Wants to cancel. A technician is still booked for {replies.day(visit)}.",
@@ -168,15 +189,19 @@ def _decide(messages, tickets, export, now, export_is_fresh):
                    urgent=visit <= now.date() + timedelta(days=1), draft=replies.cancelled(row, visit))
 
     # 7. "When is my visit?" The only question the export can answer.
-    # Leftover numbers count as unfamiliar too: "SR-40087, come on the 14th" is not a plain question.
+    # Leftover numbers are never plain: "SR-40087, come on the 14th", "my address is now 12 MG Road".
     rest = TICKET.sub(" ", text).lower().replace("’", "'")
     words = re.findall(r"\d+|[^\W\d_]+(?:'[^\W\d_]+)?", rest)
-    unfamiliar = list(dict.fromkeys(w for w in words if w not in PLAIN_STATUS_WORDS))
-    if unfamiliar:
-        return out(PERSON, "unclear", "May be more than a simple status question. Words to look at: "
-                   + ", ".join(unfamiliar[:6]) + ".", "Read and reply.")
-    if not all(has(STATUS, f"{m['subject']}\n{m['body']}") for m in messages):
-        return out(PERSON, "unclear", "We could not tell what the customer is asking.", "Read and reply.")
+    if labels:
+        if intents != {"visit_status"} or not simple or any(w.isdigit() for w in words):
+            return out(PERSON, "unclear", "May be more than a simple status question.", "Read and reply.")
+    else:
+        unfamiliar = list(dict.fromkeys(w for w in words if w not in PLAIN_STATUS_WORDS))
+        if unfamiliar:
+            return out(PERSON, "unclear", "May be more than a simple status question. Words to look at: "
+                       + ", ".join(unfamiliar[:6]) + ".", "Read and reply.")
+        if not all(has(STATUS, f"{m['subject']}\n{m['body']}") for m in messages):
+            return out(PERSON, "unclear", "We could not tell what the customer is asking.", "Read and reply.")
 
     if row["status"] == "scheduled":
         if not visit or not replies.slot(row):
@@ -198,8 +223,11 @@ def _decide(messages, tickets, export, now, export_is_fresh):
                "Check the ticket and reply.")
 
 
-def triage(data, now=None):
-    """Turn the inbox into cases. `now` defaults to the time of the last email, to replay that day."""
+def triage(data, now=None, read=None):
+    """Turn the inbox into cases. `now` defaults to the time of the last email, to replay that day.
+
+    `read` is an optional function that labels emails, such as model.read. It only sees masked text.
+    """
     inbox = [dict(m, subject=mask(m["subject"]), body=mask(m["body"])) for m in data["inbox"]]
     inbox.sort(key=lambda m: datetime.fromisoformat(m["received"]))
     exported_at = datetime.fromisoformat(data["open_tickets_export"]["exported_at"])
@@ -211,6 +239,8 @@ def triage(data, now=None):
     if len(export) != len(rows):
         raise ValueError("The export lists the same ticket twice, so we can't tell which row is right.")
 
+    labelled = read(inbox) if read else {}
+
     grouped = {}
     for m in inbox:
         key, tickets = _case_key(m)
@@ -219,7 +249,11 @@ def triage(data, now=None):
     cases = []
     for key, (tickets, messages) in grouped.items():
         case = dict(case=key, message_ids=[m["id"] for m in messages])
-        case |= _decide(messages, tickets, export, now, fresh)
+        labels = [labelled[m["id"]] for m in messages if m["id"] in labelled]
+        labels = labels if len(labels) == len(messages) else []
+        case |= _decide(messages, tickets, export, now, fresh, labels)
+        case["read_by"] = "model" if labels else "rules"
+        case["summary"] = mask(labels[-1]["summary"])[:200] if labels else None
         case["ticket"] = export.get(tickets[0]) if len(tickets) == 1 else None
         if case["lane"] == PERSON and (case["ticket"] or {}).get("status") == "closed":
             case["why"] += " The export says this ticket is closed, but the customer is still writing about it."
@@ -232,4 +266,5 @@ def triage(data, now=None):
 
     order = [PERSON, STEP, APPROVE, OTHER]
     cases.sort(key=lambda c: (c["kind"] != "safety", not c["urgent"], order.index(c["lane"])))
-    return dict(as_of=now.isoformat(), exported_at=exported_at.isoformat(), export_is_fresh=fresh, cases=cases)
+    return dict(as_of=now.isoformat(), exported_at=exported_at.isoformat(), export_is_fresh=fresh,
+                labelled=len(labelled), cases=cases)

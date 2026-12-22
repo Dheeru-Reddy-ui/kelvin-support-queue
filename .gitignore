@@ -1,6 +1,6 @@
 __pycache__/
 *.pyc
-.env
-.env*
 .vercel/
+.env*
+!.env.example
 output-*/

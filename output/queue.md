@@ -215,7 +215,7 @@ Draft reply:
 ## No reference (m06)  (m06)
 Not a customer
 
-- Why: A supplier's payment reminder, not a customer.
+- Why: From a supplier, not a customer.
 - Do: Forward to accounts. Check the invoice and bank details against your records before paying.
 
 ## No reference (m16)  (m16)
