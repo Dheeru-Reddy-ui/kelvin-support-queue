@@ -92,7 +92,7 @@ python evals/run.py --rules    # score them with the rules only
 - I wrote the test emails myself, so real ones will be harder.
 - Names and addresses in an email do reach the AI model.
 - The live site uses NVIDIA's free tier, which is for evaluation, so use made-up emails only.
-- The files have no sender addresses, so each draft reminds the reviewer to check who is asking.
+- The files have no sender addresses, so it can't confirm who is asking. Replies marked ready to check remind the reviewer to do that.
 - Replies are in English and Hinglish. Emails in other scripts go to a person.
 - Review decisions are saved in one browser.
 
