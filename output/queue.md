@@ -28,7 +28,7 @@ URGENT. Needs a person
 URGENT. Do one thing first, then reply
 
 - Why: Wants to cancel. A technician is still booked for Saturday 12 December.
-- Do: Cancel SR-40126 in the live system first, so no one is sent out. Then send this.
+- Do: Check that the sender is the customer on this ticket. Cancel SR-40126 in the live system first, so no one is sent out. Then send this.
 
 Draft reply:
 
@@ -72,7 +72,7 @@ Needs a person
 Do one thing first, then reply
 
 - Why: No technician has been assigned and there is no visit date.
-- Do: Assign a technician and send the date instead. Send this only if you cannot assign one today.
+- Do: Check that the sender is the customer on this ticket. Assign a technician and send the date instead. Send this only if you cannot assign one today.
 
 Draft reply:
 
@@ -88,7 +88,7 @@ Draft reply:
 Do one thing first, then reply
 
 - Why: Waiting for a part. The export has no arrival date.
-- Do: Ask the parts team for a date and add it. If there is none yet, send this.
+- Do: Check that the sender is the customer on this ticket. Ask the parts team for a date and add it. If there is none yet, send this.
 
 Draft reply:
 

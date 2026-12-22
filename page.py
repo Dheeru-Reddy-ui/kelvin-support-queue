@@ -77,7 +77,7 @@ def _card(case):
     draft = ""
     if case["draft"]:
         rows = case["draft"].count("\n") + 3
-        gate = ('<label class="gate"><input type="checkbox" data-gate> I have done this step</label>'
+        gate = ('<label class="gate"><input type="checkbox" data-gate> I have done this</label>'
                 if lane == STEP else "")
         draft = (f'{gate}<label class="draft">Draft reply<textarea data-draft rows="{rows}">'
                  f'{escape(case["draft"])}</textarea></label>')

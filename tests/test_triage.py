@@ -73,6 +73,14 @@ class SampleInbox(unittest.TestCase):
             checked += 1
         self.assertEqual(checked, 9)
 
+    def test_every_draft_with_ticket_details_asks_the_reviewer_to_check_the_sender(self):
+        cases = [c for c in triage(DATA)["cases"] if c["draft"] and c["case"] in TICKETS]
+        self.assertEqual({TICKETS[c["case"]]["status"] for c in cases}, {"scheduled", "awaiting_part", "unassigned"})
+        self.assertIn("cancel", {c["kind"] for c in cases})
+        for c in cases:
+            with self.subTest(c["case"]):
+                self.assertTrue(c["action"].startswith("Check that the sender is the customer on this ticket"))
+
     def test_only_customers_asking_in_hinglish_get_hinglish(self):
         namaste = {i for i, c in self.by_id.items() if (c["draft"] or "").startswith("Namaste")}
         self.assertEqual(namaste, {"m04", "m24"})

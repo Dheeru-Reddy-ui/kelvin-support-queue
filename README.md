@@ -83,7 +83,7 @@ python evals/run.py --rules    # score them with the rules only
 
 ## How I checked it
 
-- **Tests:** 27 automated tests focus on the worst mistake, telling a customer something untrue. They compare the facts in the drafts with the export, and check that risky, stale or unclear emails get no draft.
+- **Tests:** 28 automated tests focus on the worst mistake, telling a customer something untrue. They compare the facts in the drafts with the export, and check that risky, stale or unclear emails get no draft.
 - **Breaking it on purpose:** I broke the code in 14 places and the tests caught 13. The miss was that nothing checked phone numbers are removed before the model sees an email. They were, and a test now makes sure of it.
 - **The live site:** I ran it in a browser at desktop, tablet and phone sizes, covering every example, the whole inbox, file upload, script injection, approving and downloading the log.
 
@@ -92,7 +92,7 @@ python evals/run.py --rules    # score them with the rules only
 - I wrote the test emails myself, so real ones will be harder.
 - Names and addresses in an email do reach the AI model.
 - The live site uses NVIDIA's free tier, which is for evaluation, so use made-up emails only.
-- The files have no sender addresses, so it can't confirm who is asking. Replies marked ready to check remind the reviewer to do that.
+- The files have no sender addresses, so it can't confirm who is asking. Every draft with ticket details reminds the reviewer to do that.
 - Replies are in English and Hinglish. Emails in other scripts go to a person.
 - Review decisions are saved in one browser.
 

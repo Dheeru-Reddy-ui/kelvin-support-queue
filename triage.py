@@ -109,6 +109,9 @@ NOT_CUSTOMER = {
 }
 
 
+CHECK_SENDER = "Check that the sender is the customer on this ticket"
+
+
 def _decide(messages, tickets, export, now, export_is_fresh, labels):
     """Return the decision for one case (all emails about the same ticket).
 
@@ -190,7 +193,7 @@ def _decide(messages, tickets, export, now, export_is_fresh, labels):
             return out(PERSON, "cancel", "Mentions cancelling, but it is not a clear request to cancel a booked visit.",
                        "Check the ticket, then reply.")
         return out(STEP, "cancel", f"Wants to cancel. A technician is still booked for {replies.day(visit)}.",
-                   f"Cancel {ticket_id} in the live system first, so no one is sent out. Then send this.",
+                   f"{CHECK_SENDER}. Cancel {ticket_id} in the live system first, so no one is sent out. Then send this.",
                    urgent=visit <= now.date() + timedelta(days=1), draft=replies.cancelled(row, visit))
 
     # 7. "When is my visit?" The only question the export can answer.
@@ -213,16 +216,16 @@ def _decide(messages, tickets, export, now, export_is_fresh, labels):
             return out(PERSON, "incomplete_ticket", "Marked scheduled, but the date or time slot is missing.",
                        "Check the live system.")
         return out(APPROVE, "visit_status", "The export shows a future visit with a date and time slot.",
-                   "Check that the sender is the customer on this ticket, and that the visit has not changed since "
-                   "the export.",
+                   f"{CHECK_SENDER}, and that the visit has not changed since the export.",
                    draft=replies.scheduled(row, visit, hinglish))
     if row["status"] == "awaiting_part":
         return out(STEP, "visit_status", "Waiting for a part. The export has no arrival date.",
-                   "Ask the parts team for a date and add it. If there is none yet, send this.",
+                   f"{CHECK_SENDER}. Ask the parts team for a date and add it. If there is none yet, send this.",
                    draft=replies.awaiting_part(row, hinglish))
     if row["status"] == "unassigned":
         return out(STEP, "visit_status", "No technician has been assigned and there is no visit date.",
-                   "Assign a technician and send the date instead. Send this only if you cannot assign one today.",
+                   f"{CHECK_SENDER}. Assign a technician and send the date instead. Send this only if you cannot "
+                   "assign one today.",
                    draft=replies.unassigned(row, hinglish))
     return out(PERSON, "visit_status", f"Ticket status is '{row['status']}', which does not answer the question.",
                "Check the ticket and reply.")

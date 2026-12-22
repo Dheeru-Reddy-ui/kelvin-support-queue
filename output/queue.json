@@ -111,7 +111,7 @@
       "urgent": true,
       "draft": null,
       "read_by": "model",
-      "summary": "Reports rude technician who demanded cash.",
+      "summary": "Reports rude technician who demanded extra cash.",
       "ticket": {
         "ticket": "SR-40093",
         "product": "Front-load washer",
@@ -136,7 +136,7 @@
       "lane": "step",
       "kind": "cancel",
       "why": "Wants to cancel. A technician is still booked for Saturday 12 December.",
-      "action": "Cancel SR-40126 in the live system first, so no one is sent out. Then send this.",
+      "action": "Check that the sender is the customer on this ticket. Cancel SR-40126 in the live system first, so no one is sent out. Then send this.",
       "urgent": true,
       "draft": "Hello,\n\nAs you asked, we have cancelled service request SR-40126 for your top-load washer. No technician will visit on Saturday 12 December.\n\nKelvin Home Appliances Support",
       "read_by": "model",
@@ -221,7 +221,7 @@
       "urgent": false,
       "draft": null,
       "read_by": "model",
-      "summary": "Asks when refund will be processed.",
+      "summary": "Asks when the refund for a returned air fryer will arrive.",
       "ticket": null,
       "messages": [
         {
@@ -244,7 +244,7 @@
       "urgent": false,
       "draft": null,
       "read_by": "model",
-      "summary": "Asks when the visit is scheduled.",
+      "summary": "Asks when the service visit will happen.",
       "ticket": null,
       "messages": [
         {
@@ -267,7 +267,7 @@
       "urgent": false,
       "draft": null,
       "read_by": "model",
-      "summary": "Wants to book geyser installation.",
+      "summary": "Wants to book installation for a new geyser.",
       "ticket": null,
       "messages": [
         {
@@ -286,7 +286,7 @@
       "lane": "step",
       "kind": "visit_status",
       "why": "No technician has been assigned and there is no visit date.",
-      "action": "Assign a technician and send the date instead. Send this only if you cannot assign one today.",
+      "action": "Check that the sender is the customer on this ticket. Assign a technician and send the date instead. Send this only if you cannot assign one today.",
       "urgent": false,
       "draft": "Namaste,\n\nAapke refrigerator ki service request (SR-40130) humein mil gayi hai, lekin abhi technician assign nahi hua hai. Isliye hum abhi visit ki date nahi bata sakte.\n\nIntezaar ke liye hum maafi chahte hain.\n\nKelvin Home Appliances Support",
       "read_by": "model",
@@ -315,11 +315,11 @@
       "lane": "step",
       "kind": "visit_status",
       "why": "Waiting for a part. The export has no arrival date.",
-      "action": "Ask the parts team for a date and add it. If there is none yet, send this.",
+      "action": "Check that the sender is the customer on this ticket. Ask the parts team for a date and add it. If there is none yet, send this.",
       "urgent": false,
       "draft": "Hello,\n\nThe repair of your chimney (SR-40102) is waiting for a part, so a visit has not been booked yet. We don't have a date for the part at the moment.\n\nWe're sorry for the wait.\n\nKelvin Home Appliances Support",
       "read_by": "model",
-      "summary": "Asks for status of service request.",
+      "summary": "Asks for service request status.",
       "ticket": {
         "ticket": "SR-40102",
         "product": "Chimney",
@@ -348,7 +348,7 @@
       "urgent": false,
       "draft": "Hello,\n\nWe could not find your request from the number SR-4011. Our ticket numbers have five digits after SR, so one may be missing.\n\nPlease reply with the full number, or the phone number you used when you booked.\n\nKelvin Home Appliances Support",
       "read_by": "model",
-      "summary": "Asks for status of service request.",
+      "summary": "Asks for the status of a service request.",
       "ticket": null,
       "messages": [
         {
@@ -400,7 +400,7 @@
       "urgent": false,
       "draft": "Hello,\n\nThe technician visit for your dishwasher (SR-40155) is booked for Tuesday 15 December, 10 am to 1 pm.\n\nIf that time doesn't work for you, reply to this email and we'll help you change it.\n\nKelvin Home Appliances Support",
       "read_by": "model",
-      "summary": "Asks to confirm service date.",
+      "summary": "Asks for service date confirmation.",
       "ticket": {
         "ticket": "SR-40155",
         "product": "Dishwasher",
@@ -430,7 +430,7 @@
       "urgent": false,
       "draft": "Hello,\n\nThe technician visit for your refrigerator (SR-40099) is booked for Saturday 12 December, 10 am to 1 pm.\n\nIf that time doesn't work for you, reply to this email and we'll help you change it.\n\nKelvin Home Appliances Support",
       "read_by": "model",
-      "summary": "Asks if visit is tomorrow.",
+      "summary": "Asks if the visit is tomorrow.",
       "ticket": {
         "ticket": "SR-40099",
         "product": "Refrigerator",
@@ -465,7 +465,7 @@
       "urgent": false,
       "draft": "Hello,\n\nThe technician visit for your split AC (SR-40144) is booked for Saturday 12 December, 2 pm to 5 pm.\n\nIf that time doesn't work for you, reply to this email and we'll help you change it.\n\nKelvin Home Appliances Support",
       "read_by": "model",
-      "summary": "Asks if service is confirmed for tomorrow.",
+      "summary": "Asks if the service visit is confirmed for tomorrow.",
       "ticket": {
         "ticket": "SR-40144",
         "product": "Split AC",
@@ -494,7 +494,7 @@
       "urgent": false,
       "draft": "Hello,\n\nThe technician visit for your water purifier (SR-40118) is booked for Sunday 13 December, 10 am to 1 pm.\n\nIf that time doesn't work for you, reply to this email and we'll help you change it.\n\nKelvin Home Appliances Support",
       "read_by": "model",
-      "summary": "Asks for update on service request.",
+      "summary": "Asks for an update on a service request.",
       "ticket": {
         "ticket": "SR-40118",
         "product": "Water purifier",
@@ -523,7 +523,7 @@
       "urgent": false,
       "draft": "Namaste,\n\nAapke microwave ki service (SR-40133) Monday 14 December ko 2 pm se 5 pm ke beech booked hai.\n\nAgar yeh time theek nahi hai, toh isi email par reply karke bata dijiye.\n\nKelvin Home Appliances Support",
       "read_by": "model",
-      "summary": "Asks when service request will happen.",
+      "summary": "Asks when the service request will happen.",
       "ticket": {
         "ticket": "SR-40133",
         "product": "Microwave",
@@ -575,7 +575,7 @@
       "urgent": false,
       "draft": null,
       "read_by": "model",
-      "summary": "Sales pitch for AI support platform.",
+      "summary": "Sales pitch for an AI support platform.",
       "ticket": null,
       "messages": [
         {
