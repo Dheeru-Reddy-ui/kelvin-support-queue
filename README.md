@@ -6,7 +6,7 @@ The client asked for AI that answers every support email automatically. Their ow
 
 So this turns the inbox into a queue the team can work through. It groups emails by ticket, puts urgent cases first, and drafts a reply only when the export has the answer. A person approves every reply. Nothing is sent.
 
-**Tools:** the brief asked for Codex. I used a different AI coding agent instead, and I'm saying so up front. The test emails, their expected answers and every number below are in this repository, so you can check them.
+**Tools:** the brief asked for Codex. I built this with Claude Code instead, and I'm saying so up front. I can use Codex too, and nothing here depends on which agent wrote it: it's plain Python with its own tests, so I can carry on in Codex if that's what your team uses. The test emails, their expected answers and every number below are in this repository, so you can check them.
 
 ![The website sorting emails](docs/demo.gif)
 
