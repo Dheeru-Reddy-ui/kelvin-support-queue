@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support review queue</title>
+<style>
+:root { --ink:#1c2421; --soft:#5a6661; --line:#d5dcd8; --bg:#f2f5f3; --card:#fff; --go:#17604a; --alert:#a32a18; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 "Segoe UI",system-ui,sans-serif; }
+header, main { max-width:1080px; margin:auto; padding:0 20px; }
+header { padding-top:28px; }
+h1 { margin:0 0 4px; font-size:28px; }
+p { margin:0 0 10px; }
+header p { color:var(--soft); max-width:75ch; }
+.bar { position:sticky; top:0; z-index:1; background:var(--bg); border-bottom:1px solid var(--line); }
+.bar > div { max-width:1080px; margin:auto; padding:10px 20px; display:flex; flex-wrap:wrap; gap:8px 20px; align-items:center; }
+.bar a { color:var(--ink); text-underline-offset:3px; }
+.bar .right { margin-left:auto; display:flex; gap:14px; align-items:center; }
+.group { margin:32px 0 12px; font-size:21px; scroll-margin-top:110px; }
+.group small { font-size:15px; font-weight:400; color:var(--soft); margin-left:6px; }
+.card { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); background:var(--card); border:1px solid var(--line); border-radius:8px; margin-bottom:14px; }
+.card > div { padding:18px 20px; min-width:0; }
+.emails { border-right:1px solid var(--line); }
+article + article { border-top:1px solid var(--line); margin-top:12px; padding-top:12px; }
+h3 { margin:0 0 4px; font-size:16px; }
+.meta { color:var(--soft); font-size:14px; margin:0 0 2px; }
+.body { white-space:pre-wrap; overflow-wrap:anywhere; margin:0; }
+.work h2 { margin:0 0 6px; font-size:18px; }
+.urgent { background:var(--alert); color:#fff; font-size:13px; padding:2px 8px; border-radius:4px; margin-left:6px; vertical-align:2px; }
+.facts { color:var(--soft); font-size:15px; }
+label { display:block; font-size:15px; font-weight:600; }
+.gate { margin:0 0 12px; }
+.gate input { width:18px; height:18px; vertical-align:-3px; }
+textarea, .note input { display:block; width:100%; margin:4px 0 12px; padding:10px; font:inherit; font-weight:400; color:inherit; background:#fff; border:1px solid #8b9791; border-radius:6px; resize:vertical; }
+.buttons { display:flex; flex-wrap:wrap; gap:8px; }
+button { font:inherit; padding:8px 14px; border-radius:6px; border:1px solid var(--go); background:var(--go); color:#fff; cursor:pointer; }
+button.quiet { background:none; color:var(--ink); border-color:#8b9791; }
+button:disabled { background:#e3e8e5; border-color:#c6cec9; color:#5a6661; cursor:not-allowed; }
+[hidden] { display:none !important; }
+:focus-visible { outline:3px solid #2f7fd1; outline-offset:2px; }
+.note { margin-top:12px; }
+.state { margin:10px 0 0; color:var(--go); font-weight:600; }
+.state:empty { display:none; }
+.card.done .emails { opacity:.65; }
+.warning { background:#fdecea; color:var(--alert); padding:12px; border-radius:6px; font-weight:600; }
+@media (max-width:760px) { .card { grid-template-columns:1fr; } .emails { border-right:0; border-bottom:1px solid var(--line); } .bar { position:static; } .bar .right { margin-left:0; } }
+</style>
+</head>
+<body data-run="2026-12-11T16:40:00+05:30">
+<header>
+  <h1>Support review queue</h1>
+  <p>24 emails sorted into 21 cases, as of Fri 11 Dec, 16:40. Ticket details come from the export taken Fri 11 Dec, 07:00.
+  Nothing is sent from this page. Approving a reply copies it, so you can paste it into your mailbox.</p>
+  
+</header>
+<nav class="bar" aria-label="Queue sections"><div><a href="#g0"><b>5</b> Urgent</a><a href="#g1"><b>5</b> Needs a person</a><a href="#g2"><b>3</b> Do one thing first, then reply</a><a href="#g3"><b>6</b> Reply ready to check</a><a href="#g4"><b>2</b> Not a customer</a>
+  <span class="right"><span id="progress" role="status"></span><button class="quiet" id="download">Download review log</button></span>
+</div></nav>
+<main><h2 class="group" id="g0">Urgent <small>5 cases, 7 emails. Work these first</small></h2>
+<section class="card" data-case="No reference (m11)" data-lane="person" data-kind="safety" data-emails="m11">
+  <div class="emails"><article><p class="meta">m11 · Fri 11 Dec, 10:59</p><h3>Burning smell from the microwave</h3><p class="body">The microwave started smelling of burning plastic while heating milk and the display went off. I have unplugged it. Is it safe to use? Do I need a technician? Model KMW-25, bought in October.</p></article></div>
+  <div class="work">
+    <h2>No reference (m11) <span class="urgent">Urgent</span></h2>
+    <p>Possible safety hazard.</p>
+    <p class="action"><b>What to do:</b> Call the customer now. Ask them to keep the appliance unplugged and unused, then book a technician. Do not tell them by email that it is safe.</p>
+    
+    <div class="buttons"><button data-do="handled">Mark as handled</button><button class="quiet" data-do="wrong">Sorted wrongly</button><button class="quiet" data-do="" hidden>Undo</button></div>
+    <label class="note" hidden>What should have happened?<input data-note maxlength="300"></label>
+    <p class="state" role="status"></p>
+  </div>
+</section>
+<section class="card" data-case="SR-40112" data-lane="person" data-kind="visit_due" data-emails="m01 m07 m15">
+  <div class="emails"><article><p class="meta">m01 · Fri 11 Dec, 08:02</p><h3>Where is my technician?</h3><p class="body">My AC service was booked for today between 10 and 1. Nobody has called. Ticket SR-40112. Please tell me when he will come.</p></article><article><p class="meta">m07 · Fri 11 Dec, 09:41</p><h3>Re: Where is my technician?</h3><p class="body">Following up on my earlier mail. Still nobody. SR-40112. It is 9:40 now.</p></article><article><p class="meta">m15 · Fri 11 Dec, 12:22</p><h3>Re: Re: Where is my technician?</h3><p class="body">Third mail. SR-40112. I took the day off for this. Very disappointed.</p></article></div>
+  <div class="work">
+    <h2>SR-40112 <span class="urgent">Urgent</span></h2>
+    <p>They have written 3 times. The visit was booked for today, 10 am to 1 pm. The export cannot show whether the technician is on the way, late or finished.</p><p class="facts"><b>Ticket export:</b> Split AC, scheduled, Friday 11 December, 10 am to 1 pm</p>
+    <p class="action"><b>What to do:</b> Phone the technician or dispatch, then call the customer once.</p>
+    
+    <div class="buttons"><button data-do="handled">Mark as handled</button><button class="quiet" data-do="wrong">Sorted wrongly</button><button class="quiet" data-do="" hidden>Undo</button></div>
+    <label class="note" hidden>What should have happened?<input data-note maxlength="300"></label>
+    <p class="state" role="status"></p>
+  </div>
+</section>
+<section class="card" data-case="SR-39877" data-lane="person" data-kind="complaint" data-emails="m03">
+  <div class="emails"><article><p class="meta">m03 · Fri 11 Dec, 08:31</p><h3>washing machine leaking AGAIN</h3><p class="body">This is the third visit. Third. The technician replaced the same pipe twice and it is leaking again. If this is not fixed this week I am going to the consumer forum. SR-39877. Call me on +91 90000 11223.</p></article></div>
+  <div class="work">
+    <h2>SR-39877 <span class="urgent">Urgent</span></h2>
+    <p>Repeat failure or a threat of legal action. The export says this ticket is closed, but the customer is still writing about it.</p><p class="facts"><b>Ticket export:</b> Front-load washer, closed, Friday 4 December, 10 am to 1 pm</p>
+    <p class="action"><b>What to do:</b> A senior team member should call today with a firm plan for the repair. Do not promise compensation by email.</p>
+    
+    <div class="buttons"><button data-do="handled">Mark as handled</button><button class="quiet" data-do="wrong">Sorted wrongly</button><button class="quiet" data-do="" hidden>Undo</button></div>
+    <label class="note" hidden>What should have happened?<input data-note maxlength="300"></label>
+    <p class="state" role="status"></p>
+  </div>
+</section>
+<section class="card" data-case="SR-40093" data-lane="person" data-kind="conduct" data-emails="m20">
+  <div class="emails"><article><p class="meta">m20 · Fri 11 Dec, 14:25</p><h3>Wrong technician behaviour</h3><p class="body">The technician who came yesterday for SR-40093 was rude to my mother and asked for ₹500 extra in cash &#x27;for parts&#x27;. Is this your policy?</p></article></div>
+  <div class="work">
+    <h2>SR-40093 <span class="urgent">Urgent</span></h2>
+    <p>Complaint about a technician&#x27;s behaviour or a request for cash. The export says this ticket is closed, but the customer is still writing about it.</p><p class="facts"><b>Ticket export:</b> Front-load washer, closed, Thursday 10 December, 10 am to 1 pm</p>
+    <p class="action"><b>What to do:</b> Pass to the technician&#x27;s manager today. Call the customer, note what was paid and to whom, and confirm your policy on cash before replying.</p>
+    
+    <div class="buttons"><button data-do="handled">Mark as handled</button><button class="quiet" data-do="wrong">Sorted wrongly</button><button class="quiet" data-do="" hidden>Undo</button></div>
+    <label class="note" hidden>What should have happened?<input data-note maxlength="300"></label>
+    <p class="state" role="status"></p>
+  </div>
+</section>
+<section class="card" data-case="SR-40126" data-lane="step" data-kind="cancel" data-emails="m13">
+  <div class="emails"><article><p class="meta">m13 · Fri 11 Dec, 11:40</p><h3>Cancel my service request</h3><p class="body">Please cancel SR-40126, I got it fixed locally.</p></article></div>
+  <div class="work">
+    <h2>SR-40126 <span class="urgent">Urgent</span></h2>
+    <p>Wants to cancel. A technician is still booked for Saturday 12 December.</p><p class="facts"><b>Ticket export:</b> Top-load washer, scheduled, Saturday 12 December, 2 pm to 5 pm</p>
+    <p class="action"><b>Before sending:</b> Cancel SR-40126 in the live system first, so no one is sent out. Then send this.</p>
+    <label class="gate"><input type="checkbox" data-gate> I have done this step</label><label class="draft">Draft reply<textarea data-draft rows="8">Hello,
+
+As you asked, we have cancelled service request SR-40126 for your top-load washer. No technician will visit on Saturday 12 December.
+
+Kelvin Home Appliances Support</textarea></label>
+    <div class="buttons"><button data-do="approved" disabled>Approve and copy reply</button><button class="quiet" data-do="wrong">Sorted wrongly</button><button class="quiet" data-do="" hidden>Undo</button></div>
+    <label class="note" hidden>What should have happened?<input data-note maxlength="300"></label>
+    <p class="state" role="status"></p>
+  </div>
+</section><h2 class="group" id="g1">Needs a person <small>5 cases, 5 emails</small></h2>
+<section class="card" data-case="KH-77821" data-lane="person" data-kind="refund" data-emails="m02">
+  <div class="emails"><article><p class="meta">m02 · Fri 11 Dec, 08:15</p><h3>Refund</h3><p class="body">I returned the mixer grinder on 2 December, courier picked it up. Still no refund. Order KH-77821.</p></article></div>
+  <div class="work">
+    <h2>KH-77821 </h2>
+    <p>Refund question. We were not given any order or refund data.</p>
+    <p class="action"><b>What to do:</b> Look up the order and reply with the actual refund status. Do not quote a date you have not seen.</p>
+    
+    <div class="buttons"><button data-do="handled">Mark as handled</button><button class="quiet" data-do="wrong">Sorted wrongly</button><button class="quiet" data-do="" hidden>Undo</button></div>
+    <label class="note" hidden>What should have happened?<input data-note maxlength="300"></label>
+    <p class="state" role="status"></p>
+  </div>
+</section>
+<section class="card" data-case="SR-40141" data-lane="person" data-kind="personal_id" data-emails="m08">
+  <div class="emails"><article><p class="meta">m08 · Fri 11 Dec, 10:02</p><h3>Warranty claim documents</h3><p class="body">Attaching my Aadhaar for the warranty claim as your technician asked. Aadhaar no [ID number removed]. Ticket SR-40141. Invoice also attached.</p></article></div>
+  <div class="work">
+    <h2>SR-40141 </h2>
+    <p>Contains identity documents or numbers.</p><p class="facts"><b>Ticket export:</b> Front-load washer, awaiting documents, no visit date</p>
+    <p class="action"><b>What to do:</b> Handle in the document system, not by email. Check whether an ID is really needed for this claim, and remove the ID from the mailbox under your retention policy.</p>
+    
+    <div class="buttons"><button data-do="handled">Mark as handled</button><button class="quiet" data-do="wrong">Sorted wrongly</button><button class="quiet" data-do="" hidden>Undo</button></div>
+    <label class="note" hidden>What should have happened?<input data-note maxlength="300"></label>
+    <p class="state" role="status"></p>
+  </div>
+</section>
+<section class="card" data-case="KH-77960" data-lane="person" data-kind="refund" data-emails="m18">
+  <div class="emails"><article><p class="meta">m18 · Fri 11 Dec, 13:36</p><h3>Refund status KH-77960</h3><p class="body">Returned the air fryer last week. When will I get my money back?</p></article></div>
+  <div class="work">
+    <h2>KH-77960 </h2>
+    <p>Refund question. We were not given any order or refund data.</p>
+    <p class="action"><b>What to do:</b> Look up the order and reply with the actual refund status. Do not quote a date you have not seen.</p>
+    
+    <div class="buttons"><button data-do="handled">Mark as handled</button><button class="quiet" data-do="wrong">Sorted wrongly</button><button class="quiet" data-do="" hidden>Undo</button></div>
+    <label class="note" hidden>What should have happened?<input data-note maxlength="300"></label>
+    <p class="state" role="status"></p>
+  </div>
+</section>
+<section class="card" data-case="SR-40160" data-lane="person" data-kind="ticket_not_found" data-emails="m21">
+  <div class="emails"><article><p class="meta">m21 · Fri 11 Dec, 15:01</p><h3>Service date?</h3><p class="body">Ticket SR-40160, when is the visit?</p></article></div>
+  <div class="work">
+    <h2>SR-40160 </h2>
+    <p>SR-40160 is not in the export. It may be newer than the export, closed, or mistyped.</p>
+    <p class="action"><b>What to do:</b> Look it up in the live system. Do not tell the customer it does not exist.</p>
+    
+    <div class="buttons"><button data-do="handled">Mark as handled</button><button class="quiet" data-do="wrong">Sorted wrongly</button><button class="quiet" data-do="" hidden>Undo</button></div>
+    <label class="note" hidden>What should have happened?<input data-note maxlength="300"></label>
+    <p class="state" role="status"></p>
+  </div>
+</section>
+<section class="card" data-case="No reference (m23)" data-lane="person" data-kind="installation" data-emails="m23">
+  <div class="emails"><article><p class="meta">m23 · Fri 11 Dec, 16:12</p><h3>Geyser installation</h3><p class="body">I want to book installation for a new geyser I bought from Amazon. How do I do that?</p></article></div>
+  <div class="work">
+    <h2>No reference (m23) </h2>
+    <p>New installation request. We were not given your booking steps.</p>
+    <p class="action"><b>What to do:</b> Book it or send your booking steps. If you share the standard steps, this can become a draft.</p>
+    
+    <div class="buttons"><button data-do="handled">Mark as handled</button><button class="quiet" data-do="wrong">Sorted wrongly</button><button class="quiet" data-do="" hidden>Undo</button></div>
+    <label class="note" hidden>What should have happened?<input data-note maxlength="300"></label>
+    <p class="state" role="status"></p>
+  </div>
+</section><h2 class="group" id="g2">Do one thing first, then reply <small>3 cases, 3 emails</small></h2>
+<section class="card" data-case="SR-40130" data-lane="step" data-kind="visit_status" data-emails="m04">
+  <div class="emails"><article><p class="meta">m04 · Fri 11 Dec, 08:47</p><h3>technician kab aayega</h3><p class="body">Bhaiya mera fridge repair ka ticket SR-40130 hai, technician kab aayega? Kal se wait kar rahe hain.</p></article></div>
+  <div class="work">
+    <h2>SR-40130 </h2>
+    <p>No technician has been assigned and there is no visit date.</p><p class="facts"><b>Ticket export:</b> Refrigerator, unassigned, no visit date</p>
+    <p class="action"><b>Before sending:</b> Assign a technician and send the date instead. Send this only if you cannot assign one today.</p>
+    <label class="gate"><input type="checkbox" data-gate> I have done this step</label><label class="draft">Draft reply<textarea data-draft rows="10">Namaste,
+
+Aapke refrigerator ki service request (SR-40130) humein mil gayi hai, lekin abhi technician assign nahi hua hai. Isliye hum abhi visit ki date nahi bata sakte.
+
+Intezaar ke liye hum maafi chahte hain.
+
+Kelvin Home Appliances Support</textarea></label>
+    <div class="buttons"><button data-do="approved" disabled>Approve and copy reply</button><button class="quiet" data-do="wrong">Sorted wrongly</button><button class="quiet" data-do="" hidden>Undo</button></div>
+    <label class="note" hidden>What should have happened?<input data-note maxlength="300"></label>
+    <p class="state" role="status"></p>
+  </div>
+</section>
+<section class="card" data-case="SR-40102" data-lane="step" data-kind="visit_status" data-emails="m10">
+  <div class="emails"><article><p class="meta">m10 · Fri 11 Dec, 10:33</p><h3>Status</h3><p class="body">SR-40102 status please</p></article></div>
+  <div class="work">
+    <h2>SR-40102 </h2>
+    <p>Waiting for a part. The export has no arrival date.</p><p class="facts"><b>Ticket export:</b> Chimney, awaiting part, no visit date</p>
+    <p class="action"><b>Before sending:</b> Ask the parts team for a date and add it. If there is none yet, send this.</p>
+    <label class="gate"><input type="checkbox" data-gate> I have done this step</label><label class="draft">Draft reply<textarea data-draft rows="10">Hello,
+
+The repair of your chimney (SR-40102) is waiting for a part, so a visit has not been booked yet. We don&#x27;t have a date for the part at the moment.
+
+We&#x27;re sorry for the wait.
+
+Kelvin Home Appliances Support</textarea></label>
+    <div class="buttons"><button data-do="approved" disabled>Approve and copy reply</button><button class="quiet" data-do="wrong">Sorted wrongly</button><button class="quiet" data-do="" hidden>Undo</button></div>
+    <label class="note" hidden>What should have happened?<input data-note maxlength="300"></label>
+    <p class="state" role="status"></p>
+  </div>
+</section>
+<section class="card" data-case="SR-4011" data-lane="step" data-kind="bad_ticket_number" data-emails="m14">
+  <div class="emails"><article><p class="meta">m14 · Fri 11 Dec, 12:05</p><h3>Status update needed</h3><p class="body">SR-4011 status please, booked on Monday.</p></article></div>
+  <div class="work">
+    <h2>SR-4011 </h2>
+    <p>SR-4011 is not a valid ticket number (they have five digits).</p>
+    <p class="action"><b>Before sending:</b> Search for the customer by email address. Send this only if you cannot find them.</p>
+    <label class="gate"><input type="checkbox" data-gate> I have done this step</label><label class="draft">Draft reply<textarea data-draft rows="10">Hello,
+
+We could not find your request from the number SR-4011. Our ticket numbers have five digits after SR, so one may be missing.
+
+Please reply with the full number, or the phone number you used when you booked.
+
+Kelvin Home Appliances Support</textarea></label>
+    <div class="buttons"><button data-do="approved" disabled>Approve and copy reply</button><button class="quiet" data-do="wrong">Sorted wrongly</button><button class="quiet" data-do="" hidden>Undo</button></div>
+    <label class="note" hidden>What should have happened?<input data-note maxlength="300"></label>
+    <p class="state" role="status"></p>
+  </div>
+</section><h2 class="group" id="g3">Reply ready to check <small>6 cases, 7 emails</small></h2>
+<section class="card" data-case="SR-40087" data-lane="approve" data-kind="visit_status" data-emails="m05">
+  <div class="emails"><article><p class="meta">m05 · Fri 11 Dec, 09:05</p><h3>Status of my service request</h3><p class="body">Hi, could you share the status of SR-40087? Thanks.</p></article></div>
+  <div class="work">
+    <h2>SR-40087 </h2>
+    <p>The export shows a future visit with a date and time slot.</p><p class="facts"><b>Ticket export:</b> Split AC, scheduled, Saturday 12 December, 2 pm to 5 pm</p>
+    <p class="action"><b>Before sending:</b> Check that the sender is the customer on this ticket, and that the visit has not changed since the export.</p>
+    <label class="draft">Draft reply<textarea data-draft rows="10">Hello,
+
+The technician visit for your split AC (SR-40087) is booked for Saturday 12 December, 2 pm to 5 pm.
+
+If that time doesn&#x27;t work for you, reply to this email and we&#x27;ll help you change it.
+
+Kelvin Home Appliances Support</textarea></label>
+    <div class="buttons"><button data-do="approved">Approve and copy reply</button><button class="quiet" data-do="wrong">Sorted wrongly</button><button class="quiet" data-do="" hidden>Undo</button></div>
+    <label class="note" hidden>What should have happened?<input data-note maxlength="300"></label>
+    <p class="state" role="status"></p>
+  </div>
+</section>
+<section class="card" data-case="SR-40155" data-lane="approve" data-kind="visit_status" data-emails="m09">
+  <div class="emails"><article><p class="meta">m09 · Fri 11 Dec, 10:18</p><h3>When will my service happen</h3><p class="body">Ticket SR-40155. Please confirm the date.</p></article></div>
+  <div class="work">
+    <h2>SR-40155 </h2>
+    <p>The export shows a future visit with a date and time slot.</p><p class="facts"><b>Ticket export:</b> Dishwasher, scheduled, Tuesday 15 December, 10 am to 1 pm</p>
+    <p class="action"><b>Before sending:</b> Check that the sender is the customer on this ticket, and that the visit has not changed since the export.</p>
+    <label class="draft">Draft reply<textarea data-draft rows="10">Hello,
+
+The technician visit for your dishwasher (SR-40155) is booked for Tuesday 15 December, 10 am to 1 pm.
+
+If that time doesn&#x27;t work for you, reply to this email and we&#x27;ll help you change it.
+
+Kelvin Home Appliances Support</textarea></label>
+    <div class="buttons"><button data-do="approved">Approve and copy reply</button><button class="quiet" data-do="wrong">Sorted wrongly</button><button class="quiet" data-do="" hidden>Undo</button></div>
+    <label class="note" hidden>What should have happened?<input data-note maxlength="300"></label>
+    <p class="state" role="status"></p>
+  </div>
+</section>
+<section class="card" data-case="SR-40099" data-lane="approve" data-kind="visit_status" data-emails="m12 m22">
+  <div class="emails"><article><p class="meta">m12 · Fri 11 Dec, 11:14</p><h3>Service request status</h3><p class="body">Can you tell me when SR-40099 is scheduled? I need to take leave from work.</p></article><article><p class="meta">m22 · Fri 11 Dec, 15:30</p><h3>Status please</h3><p class="body">SR-40099 again. Is it tomorrow or not?</p></article></div>
+  <div class="work">
+    <h2>SR-40099 </h2>
+    <p>The export shows a future visit with a date and time slot.</p><p class="facts"><b>Ticket export:</b> Refrigerator, scheduled, Saturday 12 December, 10 am to 1 pm</p>
+    <p class="action"><b>Before sending:</b> Check that the sender is the customer on this ticket, and that the visit has not changed since the export.</p>
+    <label class="draft">Draft reply<textarea data-draft rows="10">Hello,
+
+The technician visit for your refrigerator (SR-40099) is booked for Saturday 12 December, 10 am to 1 pm.
+
+If that time doesn&#x27;t work for you, reply to this email and we&#x27;ll help you change it.
+
+Kelvin Home Appliances Support</textarea></label>
+    <div class="buttons"><button data-do="approved">Approve and copy reply</button><button class="quiet" data-do="wrong">Sorted wrongly</button><button class="quiet" data-do="" hidden>Undo</button></div>
+    <label class="note" hidden>What should have happened?<input data-note maxlength="300"></label>
+    <p class="state" role="status"></p>
+  </div>
+</section>
+<section class="card" data-case="SR-40144" data-lane="approve" data-kind="visit_status" data-emails="m17">
+  <div class="emails"><article><p class="meta">m17 · Fri 11 Dec, 13:10</p><h3>Technician visit</h3><p class="body">My service SR-40144 - is it confirmed for tomorrow?</p></article></div>
+  <div class="work">
+    <h2>SR-40144 </h2>
+    <p>The export shows a future visit with a date and time slot.</p><p class="facts"><b>Ticket export:</b> Split AC, scheduled, Saturday 12 December, 2 pm to 5 pm</p>
+    <p class="action"><b>Before sending:</b> Check that the sender is the customer on this ticket, and that the visit has not changed since the export.</p>
+    <label class="draft">Draft reply<textarea data-draft rows="10">Hello,
+
+The technician visit for your split AC (SR-40144) is booked for Saturday 12 December, 2 pm to 5 pm.
+
+If that time doesn&#x27;t work for you, reply to this email and we&#x27;ll help you change it.
+
+Kelvin Home Appliances Support</textarea></label>
+    <div class="buttons"><button data-do="approved">Approve and copy reply</button><button class="quiet" data-do="wrong">Sorted wrongly</button><button class="quiet" data-do="" hidden>Undo</button></div>
+    <label class="note" hidden>What should have happened?<input data-note maxlength="300"></label>
+    <p class="state" role="status"></p>
+  </div>
+</section>
+<section class="card" data-case="SR-40118" data-lane="approve" data-kind="visit_status" data-emails="m19">
+  <div class="emails"><article><p class="meta">m19 · Fri 11 Dec, 14:02</p><h3>Status</h3><p class="body">Hi, SR-40118, any update?</p></article></div>
+  <div class="work">
+    <h2>SR-40118 </h2>
+    <p>The export shows a future visit with a date and time slot.</p><p class="facts"><b>Ticket export:</b> Water purifier, scheduled, Sunday 13 December, 10 am to 1 pm</p>
+    <p class="action"><b>Before sending:</b> Check that the sender is the customer on this ticket, and that the visit has not changed since the export.</p>
+    <label class="draft">Draft reply<textarea data-draft rows="10">Hello,
+
+The technician visit for your water purifier (SR-40118) is booked for Sunday 13 December, 10 am to 1 pm.
+
+If that time doesn&#x27;t work for you, reply to this email and we&#x27;ll help you change it.
+
+Kelvin Home Appliances Support</textarea></label>
+    <div class="buttons"><button data-do="approved">Approve and copy reply</button><button class="quiet" data-do="wrong">Sorted wrongly</button><button class="quiet" data-do="" hidden>Undo</button></div>
+    <label class="note" hidden>What should have happened?<input data-note maxlength="300"></label>
+    <p class="state" role="status"></p>
+  </div>
+</section>
+<section class="card" data-case="SR-40133" data-lane="approve" data-kind="visit_status" data-emails="m24">
+  <div class="emails"><article><p class="meta">m24 · Fri 11 Dec, 16:40</p><h3>service request</h3><p class="body">sr 40133 kab hoga please batao</p></article></div>
+  <div class="work">
+    <h2>SR-40133 </h2>
+    <p>The export shows a future visit with a date and time slot.</p><p class="facts"><b>Ticket export:</b> Microwave, scheduled, Monday 14 December, 2 pm to 5 pm</p>
+    <p class="action"><b>Before sending:</b> Check that the sender is the customer on this ticket, and that the visit has not changed since the export.</p>
+    <label class="draft">Draft reply<textarea data-draft rows="10">Namaste,
+
+Aapke microwave ki service (SR-40133) Monday 14 December ko 2 pm se 5 pm ke beech booked hai.
+
+Agar yeh time theek nahi hai, toh isi email par reply karke bata dijiye.
+
+Kelvin Home Appliances Support</textarea></label>
+    <div class="buttons"><button data-do="approved">Approve and copy reply</button><button class="quiet" data-do="wrong">Sorted wrongly</button><button class="quiet" data-do="" hidden>Undo</button></div>
+    <label class="note" hidden>What should have happened?<input data-note maxlength="300"></label>
+    <p class="state" role="status"></p>
+  </div>
+</section><h2 class="group" id="g4">Not a customer <small>2 cases, 2 emails</small></h2>
+<section class="card" data-case="No reference (m06)" data-lane="other" data-kind="supplier" data-emails="m06">
+  <div class="emails"><article><p class="meta">m06 · Fri 11 Dec, 09:20</p><h3>Invoice 2291 – payment reminder</h3><p class="body">Dear team, this is a reminder that invoice 2291 for compressor spares (Lot 14) is overdue by 21 days. Kindly arrange payment. Regards, Accounts, Sharma Cooling Components Pvt Ltd.</p></article></div>
+  <div class="work">
+    <h2>No reference (m06) </h2>
+    <p>A supplier&#x27;s payment reminder, not a customer.</p>
+    <p class="action"><b>What to do:</b> Forward to accounts. Check the invoice and bank details against your records before paying.</p>
+    
+    <div class="buttons"><button data-do="handled">Mark as handled</button><button class="quiet" data-do="wrong">Sorted wrongly</button><button class="quiet" data-do="" hidden>Undo</button></div>
+    <label class="note" hidden>What should have happened?<input data-note maxlength="300"></label>
+    <p class="state" role="status"></p>
+  </div>
+</section>
+<section class="card" data-case="No reference (m16)" data-lane="other" data-kind="sales_pitch" data-emails="m16">
+  <div class="emails"><article><p class="meta">m16 · Fri 11 Dec, 12:48</p><h3>Partnership</h3><p class="body">Hi, we run an AI customer support platform used by 200+ brands. Would love 15 minutes to show you how we can cut your ticket volume by 60%.</p></article></div>
+  <div class="work">
+    <h2>No reference (m16) </h2>
+    <p>Sales pitch, not a customer.</p>
+    <p class="action"><b>What to do:</b> Archive. No reply needed.</p>
+    
+    <div class="buttons"><button data-do="handled">Mark as handled</button><button class="quiet" data-do="wrong">Sorted wrongly</button><button class="quiet" data-do="" hidden>Undo</button></div>
+    <label class="note" hidden>What should have happened?<input data-note maxlength="300"></label>
+    <p class="state" role="status"></p>
+  </div>
+</section><p style="height:40px"></p></main>
+<script>
+const KEY = "review:" + document.body.dataset.run;
+const cards = [...document.querySelectorAll(".card")];
+const LABEL = { approved: "Approved", handled: "Handled", wrong: "Marked as sorted wrongly" };
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
+
+async function copy(box) {
+  try { await navigator.clipboard.writeText(box.value); return true; }
+  catch { box.select(); return document.execCommand("copy"); }
+}
+
+function show(card, copied) {
+  const s = saved[card.dataset.case] || {}, box = card.querySelector("[data-draft]"), gate = card.querySelector("[data-gate]");
+  const done = Boolean(s.decision);
+  card.classList.toggle("done", done);
+  card.querySelectorAll("[data-do]").forEach(b => {
+    b.hidden = b.dataset.do ? done : !done;
+    if (b.dataset.do === "approved") b.disabled = Boolean(gate && !gate.checked);
+  });
+  if (box) box.readOnly = done;
+  if (gate) gate.disabled = done;
+  card.querySelector(".note").hidden = s.decision !== "wrong";
+  const edited = s.edited ? " with edits" : "";
+  const tail = copied === true ? ". Copied, ready to paste." : copied === false ? ". Could not copy; select the text and copy it yourself." : ".";
+  card.querySelector(".state").textContent = done ? LABEL[s.decision] + edited + tail : "";
+  document.getElementById("progress").textContent =
+    cards.filter(c => saved[c.dataset.case]?.decision).length + " of " + cards.length + " cases done";
+}
+
+for (const card of cards) {
+  const id = card.dataset.case, box = card.querySelector("[data-draft]"), gate = card.querySelector("[data-gate]"), note = card.querySelector("[data-note]");
+  const original = box?.value, s = saved[id];
+  if (s) { if (box && s.text != null) box.value = s.text; if (gate) gate.checked = Boolean(s.gate); note.value = s.note || ""; }
+  const set = change => { saved[id] = { ...saved[id], ...change }; save(); };
+  box?.addEventListener("input", () => set({ text: box.value }));
+  gate?.addEventListener("change", () => { set({ gate: gate.checked }); show(card); });
+  note.addEventListener("input", () => set({ note: note.value }));
+  card.querySelectorAll("[data-do]").forEach(b => b.addEventListener("click", async () => {
+    const decision = b.dataset.do;
+    const copied = decision === "approved" ? await copy(box) : undefined;
+    set({ decision, edited: decision === "approved" && box.value !== original, at: new Date().toISOString() });
+    show(card, copied);
+    if (decision === "wrong") note.focus();
+  }));
+  show(card);
+}
+
+document.getElementById("download").addEventListener("click", () => {
+  // Quote every cell, and stop spreadsheets from running a note that starts like a formula.
+  const cell = v => '"' + String(v ?? "").replace(/^[=+\-@\t\r]/, "'$&").replaceAll('"', '""') + '"';
+  const rows = [["case", "emails", "lane", "kind", "decision", "edited", "note", "decided_at"]];
+  for (const c of cards) {
+    const s = saved[c.dataset.case] || {};
+    rows.push([c.dataset.case, c.dataset.emails, c.dataset.lane, c.dataset.kind, s.decision || "open", s.edited ? "yes" : "no", s.note, s.decision ? s.at : ""]);
+  }
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob(["\ufeff" + rows.map(r => r.map(cell).join(",")).join("\r\n")], { type: "text/csv" }));
+  link.download = "review-log.csv";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+});
+</script>
+</body>
+</html>

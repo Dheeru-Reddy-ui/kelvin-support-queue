@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support review queue</title>
+<style>
+:root { --ink:#1c2421; --soft:#5a6661; --line:#d5dcd8; --bg:#f2f5f3; --card:#fff; --go:#17604a; --alert:#a32a18; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 "Segoe UI",system-ui,sans-serif; }
+header, main { max-width:1080px; margin:auto; padding:0 20px; }
+header { padding-top:28px; }
+h1 { margin:0 0 4px; font-size:28px; }
+p { margin:0 0 10px; }
+header p { color:var(--soft); max-width:75ch; }
+.bar { position:sticky; top:0; z-index:1; background:var(--bg); border-bottom:1px solid var(--line); }
+.bar > div { max-width:1080px; margin:auto; padding:10px 20px; display:flex; flex-wrap:wrap; gap:8px 20px; align-items:center; }
+.bar a { color:var(--ink); text-underline-offset:3px; }
+.bar .right { margin-left:auto; display:flex; gap:14px; align-items:center; }
+.group { margin:32px 0 12px; font-size:21px; scroll-margin-top:110px; }
+.group small { font-size:15px; font-weight:400; color:var(--soft); margin-left:6px; }
+.card { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); background:var(--card); border:1px solid var(--line); border-radius:8px; margin-bottom:14px; }
+.card > div { padding:18px 20px; min-width:0; }
+.emails { border-right:1px solid var(--line); }
+article + article { border-top:1px solid var(--line); margin-top:12px; padding-top:12px; }
+h3 { margin:0 0 4px; font-size:16px; }
+.meta { color:var(--soft); font-size:14px; margin:0 0 2px; }
+.body { white-space:pre-wrap; overflow-wrap:anywhere; margin:0; }
+.work h2 { margin:0 0 6px; font-size:18px; }
+.urgent { background:var(--alert); color:#fff; font-size:13px; padding:2px 8px; border-radius:4px; margin-left:6px; vertical-align:2px; }
+.facts { color:var(--soft); font-size:15px; }
+label { display:block; font-size:15px; font-weight:600; }
+.gate { margin:0 0 12px; }
+.gate input { width:18px; height:18px; vertical-align:-3px; }
+textarea, .note input { display:block; width:100%; margin:4px 0 12px; padding:10px; font:inherit; font-weight:400; color:inherit; background:#fff; border:1px solid #8b9791; border-radius:6px; resize:vertical; }
+.buttons { display:flex; flex-wrap:wrap; gap:8px; }
+button { font:inherit; padding:8px 14px; border-radius:6px; border:1px solid var(--go); background:var(--go); color:#fff; cursor:pointer; }
+button.quiet { background:none; color:var(--ink); border-color:#8b9791; }
+button:disabled { background:#e3e8e5; border-color:#c6cec9; color:#5a6661; cursor:not-allowed; }
+[hidden] { display:none !important; }
+:focus-visible { outline:3px solid #2f7fd1; outline-offset:2px; }
+.note { margin-top:12px; }
+.state { margin:10px 0 0; color:var(--go); font-weight:600; }
+.state:empty { display:none; }
+.card.done .emails { opacity:.65; }
+.warning { background:#fdecea; color:var(--alert); padding:12px; border-radius:6px; font-weight:600; }
+@media (max-width:760px) { .card { grid-template-columns:1fr; } .emails { border-right:0; border-bottom:1px solid var(--line); } .bar { position:static; } .bar .right { margin-left:0; } }
+</style>
+</head>
+<body data-run="{{RUN}}">
+<header>
+  <h1>Support review queue</h1>
+  <p>{{COUNT}} emails sorted into {{CASES}} cases, as of {{AS_OF}}. Ticket details come from the export taken {{EXPORTED}}.
+  Nothing is sent from this page. Approving a reply copies it, so you can paste it into your mailbox.</p>
+  {{WARNING}}
+</header>
+<nav class="bar" aria-label="Queue sections"><div>{{NAV}}
+  <span class="right"><span id="progress" role="status"></span><button class="quiet" id="download">Download review log</button></span>
+</div></nav>
+<main>{{BODY}}<p style="height:40px"></p></main>
+<script>
+const KEY = "review:" + document.body.dataset.run;
+const cards = [...document.querySelectorAll(".card")];
+const LABEL = { approved: "Approved", handled: "Handled", wrong: "Marked as sorted wrongly" };
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
+
+async function copy(box) {
+  try { await navigator.clipboard.writeText(box.value); return true; }
+  catch { box.select(); return document.execCommand("copy"); }
+}
+
+function show(card, copied) {
+  const s = saved[card.dataset.case] || {}, box = card.querySelector("[data-draft]"), gate = card.querySelector("[data-gate]");
+  const done = Boolean(s.decision);
+  card.classList.toggle("done", done);
+  card.querySelectorAll("[data-do]").forEach(b => {
+    b.hidden = b.dataset.do ? done : !done;
+    if (b.dataset.do === "approved") b.disabled = Boolean(gate && !gate.checked);
+  });
+  if (box) box.readOnly = done;
+  if (gate) gate.disabled = done;
+  card.querySelector(".note").hidden = s.decision !== "wrong";
+  const edited = s.edited ? " with edits" : "";
+  const tail = copied === true ? ". Copied, ready to paste." : copied === false ? ". Could not copy; select the text and copy it yourself." : ".";
+  card.querySelector(".state").textContent = done ? LABEL[s.decision] + edited + tail : "";
+  document.getElementById("progress").textContent =
+    cards.filter(c => saved[c.dataset.case]?.decision).length + " of " + cards.length + " cases done";
+}
+
+for (const card of cards) {
+  const id = card.dataset.case, box = card.querySelector("[data-draft]"), gate = card.querySelector("[data-gate]"), note = card.querySelector("[data-note]");
+  const original = box?.value, s = saved[id];
+  if (s) { if (box && s.text != null) box.value = s.text; if (gate) gate.checked = Boolean(s.gate); note.value = s.note || ""; }
+  const set = change => { saved[id] = { ...saved[id], ...change }; save(); };
+  box?.addEventListener("input", () => set({ text: box.value }));
+  gate?.addEventListener("change", () => { set({ gate: gate.checked }); show(card); });
+  note.addEventListener("input", () => set({ note: note.value }));
+  card.querySelectorAll("[data-do]").forEach(b => b.addEventListener("click", async () => {
+    const decision = b.dataset.do;
+    const copied = decision === "approved" ? await copy(box) : undefined;
+    set({ decision, edited: decision === "approved" && box.value !== original, at: new Date().toISOString() });
+    show(card, copied);
+    if (decision === "wrong") note.focus();
+  }));
+  show(card);
+}
+
+document.getElementById("download").addEventListener("click", () => {
+  // Quote every cell, and stop spreadsheets from running a note that starts like a formula.
+  const cell = v => '"' + String(v ?? "").replace(/^[=+\-@\t\r]/, "'$&").replaceAll('"', '""') + '"';
+  const rows = [["case", "emails", "lane", "kind", "decision", "edited", "note", "decided_at"]];
+  for (const c of cards) {
+    const s = saved[c.dataset.case] || {};
+    rows.push([c.dataset.case, c.dataset.emails, c.dataset.lane, c.dataset.kind, s.decision || "open", s.edited ? "yes" : "no", s.note, s.decision ? s.at : ""]);
+  }
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob(["\ufeff" + rows.map(r => r.map(cell).join(",")).join("\r\n")], { type: "text/csv" }));
+  link.download = "review-log.csv";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+});
+</script>
+</body>
+</html>
